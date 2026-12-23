@@ -1,0 +1,4 @@
+{
+  "regions": ["arn1"],
+  "crons": [{ "path": "/api/utskick", "schedule": "0 6 * * *" }]
+}

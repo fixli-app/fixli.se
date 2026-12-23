@@ -1,0 +1,52 @@
+# Fixli
+
+Privatpersoner som hjälper varandra med vardagen. Next.js, Supabase och MapLibre.
+
+## Köra lokalt
+
+Kräver Node 22 eller senare.
+
+```
+npm install
+npm run dev
+```
+
+Kopiera `.env.example` till `.env.local` och fyll i värdena. Appen ligger på http://localhost:3000 och använder den riktiga databasen.
+
+### Demoläge
+
+```
+npm run demo
+```
+
+Startar http://localhost:3001 med påhittade annonser och en databas i minnet. Inget når molnet.
+
+| Konto | Lösenord | |
+| --- | --- | --- |
+| demo@fixli.se | demo-losenord | Har annonser, svar och chattar |
+| moderator@fixli.se | demo-losenord | Moderatorpanel. Engångskoden är 123456 |
+| admin@fixli.se | demo-losenord | Adminpanel. Engångskoden är 123456 |
+
+## Kommandon
+
+| Kommando | Gör |
+| --- | --- |
+| `npm test` | Databas- och enhetstester |
+| `npm run test:e2e` | Webbläsartester mot demot |
+| `npm run typecheck`, `npm run lint` | Kontroller |
+| `npm run images` | Bygger om bilder och ikoner från `assets/` |
+| `npm run admin -- namn@example.com "Namn"` | Skapar ett adminkonto i den riktiga databasen |
+
+## Databas
+
+Migrationerna ligger i `supabase/migrations`. Filnamnen motsvarar versionerna i molnet. Testerna kör samma filer i PGlite, utan Docker.
+
+## Publicera
+
+1. Importera förrådet i Vercel. Inställningarna för Next.js hittas automatiskt.
+2. Lägg in värdena från `.env.example` som miljövariabler i Vercel. `NEXT_PUBLIC_SITE_URL` ska vara `https://fixli.se`.
+3. Peka domänen mot Vercel. Välj `fixli.se` som huvuddomän och låt `www` skicka vidare.
+4. I Supabase, under Authentication och URL Configuration: sätt Site URL till `https://fixli.se` och lägg till `https://fixli.se/**`.
+5. I Supabase, under Authentication och SMTP: koppla in en mejltjänst, annars når bekräftelsemejlen inte vanliga användare.
+
+Mejl och notiser skickas av `/api/utskick`. Schemat i `vercel.json` är en gång per dygn, eftersom gratisplanen inte tillåter mer. Med Vercel Pro kan det ändras till `*/5 * * * *`.

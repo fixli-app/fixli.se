@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+:root {
+  --page: #f7faf9;
+  --surface: #ffffff;
+  --tint: #dff1ef;
+  --line: #cfdedc;
+  --ink: #263238;
+  --muted: #4c5d64;
+  --primary: #00786d;
+  --primary-strong: #005a52;
+  --on-primary: #ffffff;
+  --seek: #a8432f;
+  --on-seek: #ffffff;
+  --seek-tint: #fbeae6;
+  --danger: #a3261b;
+  --star: #b57500;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #141c1f;
+    --surface: #1d282c;
+    --tint: #1c3a38;
+    --line: #38484d;
+    --ink: #eef4f3;
+    --muted: #b1c1c3;
+    --primary: #6fd0c4;
+    --primary-strong: #9be3da;
+    --on-primary: #0c2623;
+    --seek: #f3a08e;
+    --on-seek: #3a160e;
+    --seek-tint: #42261f;
+    --danger: #ffaca2;
+    --star: #f2bd4b;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-on-primary: var(--on-primary);
+  --color-seek: var(--seek);
+  --color-on-seek: var(--on-seek);
+  --color-seek-tint: var(--seek-tint);
+  --color-danger: var(--danger);
+  --color-star: var(--star);
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  button, [type="radio"], [type="checkbox"], select {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-semibold text-on-primary transition-colors hover:bg-primary-strong disabled:opacity-60;
+  }
+  .btn-quiet {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 font-semibold text-ink transition-colors hover:border-primary;
+  }
+  .field {
+    @apply min-h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-ink placeholder:text-muted;
+  }
+  .icon-btn {
+    @apply grid size-11 cursor-pointer place-items-center rounded-full text-ink transition-colors hover:bg-tint;
+  }
+  .chip {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-primary has-focus-visible:outline-3 has-focus-visible:outline-primary;
+  }
+  .full-height {
+    @apply h-[calc(100dvh-4.5rem-4rem-env(safe-area-inset-bottom))] overflow-hidden md:h-[calc(100dvh-4.5rem)];
+  }
+  .panel {
+    @apply rounded-3xl border border-line bg-surface p-5 sm:p-7;
+  }
+  .link {
+    @apply font-semibold text-primary underline underline-offset-4 hover:text-primary-strong;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.maplibregl-ctrl-group {
+  background: var(--surface) !important;
+  border-radius: 0.9rem !important;
+  overflow: hidden;
+}
+.maplibregl-ctrl-group button {
+  width: 44px !important;
+  height: 44px !important;
+}
+.maplibregl-map {
+  font: inherit !important;
+}
+.sheet-dialog[open] {
+  animation: rise 0.25s ease-out;
+}
+.pop {
+  animation: pop 0.22s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-icon {
+    filter: invert(1);
+  }
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 0.7rem !important;
+  background: var(--surface) !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--muted) !important;
+}
+@media (prefers-color-scheme: dark) {
+  .maplibregl-ctrl-attrib-button {
+    filter: invert(1);
+  }
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  .poster {
+    print-color-adjust: exact;
+    width: 210mm;
+    height: 296mm;
+  }
+}

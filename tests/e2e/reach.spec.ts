@@ -1,0 +1,152 @@
+import { expect, test } from "@playwright/test";
+import { newcomer, next, person } from "./helpers";
+
+test("gäst publicerar, ändrar och tar bort utan konto", async ({ page, browser }) => {
+  test.setTimeout(120_000);
+  const title = `Hämta en byrå ${Date.now() % 1_000_000}`;
+  await page.goto("/skapa");
+  await page.getByText("Jag söker hjälp").click();
+  await page.getByLabel("Rubrik").fill(title);
+  await next(page);
+  await page.getByRole("radio", { name: "Flytt & Transport" }).check({ force: true });
+  await next(page);
+  await page.getByLabel("Beskrivning").fill("Byrån väger trettio kilo och ska köras två kilometer.");
+  await next(page);
+  await next(page);
+  await page.getByLabel("Belopp").fill("300");
+  await next(page);
+  await next(page);
+  await page.getByRole("combobox").fill("Kiruna");
+  await page.getByRole("option", { name: /^Kiruna/ }).first().click();
+  await next(page);
+  await page.getByRole("checkbox", { name: "Telefon" }).check();
+  await page.getByRole("textbox", { name: "Telefon" }).fill("070-174 06 50");
+  await next(page);
+  await page.getByLabel("Din e-post").fill(`gast${Date.now()}@example.com`);
+  await page.getByRole("button", { name: "Skicka länk" }).click();
+  await page.getByRole("link", { name: /Öppna länken/ }).click();
+  await page.waitForURL("**/bekrafta/**");
+  const confirm = page.url();
+  await page.getByRole("button", { name: "Publicera annonsen" }).click();
+  await expect(page.getByText("Annonsen är publicerad.")).toBeVisible();
+  await page.waitForURL("**/hantera/**");
+  const manage = page.url().split("?")[0]!;
+
+  // Bekräftelselänken går bara att använda en gång.
+  const again = await browser.newPage();
+  await again.goto(confirm);
+  await again.getByRole("button", { name: "Publicera annonsen" }).click();
+  await expect(again.getByText("redan använts")).toBeVisible();
+
+  await page.getByRole("link", { name: "Redigera" }).click();
+  await page.getByRole("button", { name: "Ändra ersättning" }).click();
+  await page.getByLabel("Belopp").fill("450");
+  for (let i = 0; i < 4; i++) await next(page);
+  await page.getByRole("button", { name: "Spara ändringar" }).click();
+  await expect(page.getByRole("heading", { name: "Ändringarna är sparade" })).toBeVisible();
+  await page.getByRole("link", { name: "Visa annonsen" }).click();
+  await expect(page.getByRole("complementary")).toContainText("450 kr");
+  await expect(page.getByText("Privatperson utan konto")).toBeVisible();
+  const url = page.url();
+  await page.goto(manage);
+  await page.getByRole("button", { name: "Ta bort" }).click();
+  await page.getByRole("button", { name: "Ja, ta bort" }).click();
+  await expect(page.getByText("Annonsen är borttagen")).toBeVisible();
+  expect((await again.goto(url))!.status()).toBe(410);
+});
+
+test("bevakning med ritat område ger avisering", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const watcher = await newcomer(browser, "Ines");
+  await watcher.goto("/bevakningar/ny?plats=Karlstad&lat=59.379&lng=13.503");
+  await watcher.getByLabel("Namn").fill("Min stadsdel");
+  await watcher.getByText("Rita på kartan").click();
+  const map = watcher.locator(".maplibregl-canvas");
+  await expect(map).toBeVisible();
+  await watcher.waitForTimeout(3500);
+  const box = (await map.boundingBox())!;
+  // Kartan visar hela Sverige, så rutan täcker landet.
+  for (const [x, y] of [[0.08, 0.04], [0.8, 0.04], [0.8, 0.88], [0.08, 0.88]] as const) {
+    await map.click({ position: { x: box.width * x, y: box.height * y } });
+    await watcher.waitForTimeout(400);
+  }
+  await expect(watcher.getByText("Området har 4 hörn.")).toBeVisible();
+  await watcher.getByRole("button", { name: "Spara bevakning" }).click();
+  await watcher.waitForURL("**/bevakningar");
+  await expect(watcher.getByText("Ritat område")).toBeVisible();
+
+  const owner = await person(browser, "demo@fixli.se");
+  await owner.goto("/mina-annonser");
+  await owner.getByRole("link", { name: "Gör om" }).first().click();
+  await owner.getByRole("button", { name: "Publicera" }).click();
+  await expect(owner.getByRole("heading", { name: "Annonsen är publicerad" })).toBeVisible();
+  await watcher.goto("/aviseringar");
+  await expect(watcher.getByText('som passar "Min stadsdel"')).toBeVisible();
+  await owner.goto("/mina-annonser");
+  await owner.getByRole("link", { name: "Skriv ut affisch" }).first().click();
+  await expect(owner.getByRole("img", { name: "QR-kod till annonsen" })).toBeVisible();
+});
+
+test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, request }) => {
+  await page.goto("/flytt-transport/stockholm");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Flytt & Transport i Stockholm");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/flytt-transport\/stockholm$/);
+  expect((await page.goto("/finns-inte-alls"))!.status()).toBe(404);
+  expect((await page.goto("/flytt-transport/atlantis"))!.status()).toBe(404);
+  await page.goto("/orter/kiruna");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("/sitemap/0.xml");
+  expect(robots).toContain("Disallow: /admin");
+  const pages = await (await request.get("/sitemap/0.xml")).text();
+  expect(pages).toContain("/flytt-transport/stockholm</loc>");
+  expect(pages).not.toContain("/orter/kiruna<");
+  const listings = await (await request.get("/sitemap/1.xml")).text();
+  const first = /<loc>([^<]+)<\/loc>/.exec(listings)![1]!;
+  const share = await request.get(`/api/delning/${first.slice(-8)}`);
+  expect(share.headers()["content-type"]).toBe("image/png");
+  await page.goto(first);
+  for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) {
+    expect(["BreadcrumbList", "Service"]).toContain(JSON.parse(json)["@type"]);
+  }
+
+  const files: Record<string, RegExp> = {
+    "/.well-known/security.txt": /^text\/plain; charset=utf-8$/, "/manifest.webmanifest": /manifest\+json/, "/favicon.ico": /icon/, "/icon.png": /png/, "/apple-icon.png": /png/,
+    "/ikoner/192.png": /png/, "/ikoner/maskable-512.png": /png/, "/ikoner/badge.png": /png/, "/sw.js": /javascript/, "/offline.html": /html/, "/api/health": /json/,
+  };
+  for (const [path, type] of Object.entries(files)) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toMatch(type);
+  }
+  expect(await (await request.get("/security.txt")).text()).toMatch(/Expires: \d{4}-/);
+  expect((await request.get("/api/utskick")).status()).toBe(401);
+});
+
+test("informationssidor, hjälp och kontakt fungerar utan cookies", async ({ page, context }) => {
+  for (const path of ["om", "regler", "villkor", "integritet", "cookies", "tjana-pengar-lagligt", "tillganglighet", "sakerhetsbrister"]) {
+    expect((await page.goto(`/${path}`))!.status(), path).toBe(200);
+  }
+  await page.goto("/hjalp?q=bilder");
+  await expect(page.getByText("Varför syns inte mina bilder?")).toBeVisible();
+  await page.goto("/kontakt");
+  await page.getByLabel("Din e-post").fill("fraga@example.com");
+  await page.getByLabel("Vad gäller det?").fill("En fråga om annonser");
+  await page.getByLabel("Meddelande").fill("Går det att ha två annonser uppe samtidigt?");
+  await page.getByRole("button", { name: "Skicka" }).click();
+  await expect(page.getByText("Ditt ärendenummer är")).toBeVisible();
+  await page.goto("/sok");
+  expect(await context.cookies()).toEqual([]);
+});
+
+test("inga fel eller stoppade resurser i webbläsaren", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  for (const path of ["/", "/sok?plats=Stockholm", "/skapa", "/flytt-transport", "/hjalp", "/logga-in"]) {
+    await page.goto(path);
+    await page.waitForTimeout(1500);
+  }
+  expect(problems).toEqual([]);
+});

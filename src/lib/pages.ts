@@ -1,0 +1,113 @@
+// Informationssidor. Texterna ska granskas av en jurist före lansering, se docs/JURIDIK.md.
+
+import { contactEmail } from "@/lib/contact";
+
+export type InfoPage = { slug: string; title: string; intro: string; updated: string; sections: { heading: string; body: string[]; list?: string[]; link?: { href: string; label: string } }[] };
+
+const updated = "2026-12-23";
+
+export const infoPages: InfoPage[] = [
+  {
+    slug: "om", title: "Om Fixli", updated,
+    intro: "Fixli är en plats där privatpersoner hjälper varandra med vardagen. Någon behöver bära en soffa. Någon annan har en timme över.",
+    sections: [
+      { heading: "Varför Fixli finns", body: ["De flesta av oss bor nära någon som kan det vi själva inte kan. Problemet är att vi inte vet om det. Fixli visar på en karta vem som behöver hjälp och vem som kan hjälpa till."] },
+      { heading: "Så är det tänkt", body: ["Du lägger upp en annons eller svarar på en. Ni chattar, kommer överens och hjälps åt. Efteråt lämnar ni omdömen om varandra.", "Fixli är till för privatpersoner. Det kostar inget att använda och vi tar ingen del av det ni kommer överens om."] },
+    ],
+  },
+  {
+    slug: "regler", title: "Regler", updated,
+    intro: "Reglerna gäller annonser, svar, chatt, profiler, omdömen och bilder.",
+    sections: [
+      { heading: "Det här får inte finnas på Fixli", body: [], list: ["Sexuella tjänster eller sexuellt innehåll", "Droger, narkotika och dopningsmedel", "Hot, våld och vapen", "Stöldgods, bedrägerier och andra brott", "Hets eller kränkningar mot en person eller grupp", "Reklam för företag och kedjebrev"] },
+      { heading: "Arbete som kräver behörighet", body: ["Fasta elinstallationer får bara utföras av ett registrerat elinstallationsföretag. Även vissa arbeten med vatten, avlopp och gas kräver särskild behörighet. Erbjud inte sådant om du inte har den, och fråga alltid innan du anlitar någon."] },
+      { heading: "Så kontrollerar vi", body: ["Texter kontrolleras automatiskt mot en ordlista. Det som är tydligt förbjudet stoppas direkt. Det som är tveksamt granskas av en person. Bilder från nya konton granskas innan de visas.", "Alla kan rapportera annonser, även utan konto. Är du inloggad kan du också rapportera profiler, omdömen och enskilda meddelanden. Den du rapporterar får inte veta vem du är, och du får besked när vi har tittat på det. Du får alltid en motivering om vi tar bort något du har skrivit, och du kan överklaga i sex månader."] },
+      { heading: "Vad som kan hända", body: ["Vi kan ta bort innehåll, granska nästa sak du skriver eller stänga av kontot. Vid misstanke om brott kan vi lämna uppgifter till polisen när lagen kräver det."] },
+    ],
+  },
+  {
+    slug: "villkor", title: "Användarvillkor", updated,
+    intro: "De här villkoren gäller när du använder Fixli.",
+    sections: [
+      { heading: "Vem som får använda Fixli", body: ["Du ska vara minst 18 år och privatperson. Du ansvarar för att uppgifterna du lämnar stämmer och för det som görs med ditt konto."] },
+      { heading: "Vad Fixli är och inte är", body: ["Fixli är en mötesplats. Avtalet om ett uppdrag är mellan dig och den andra personen. Fixli är inte arbetsgivare, inte part i avtalet och utför inga uppdrag.", "Vi kontrollerar inte användarnas kunskaper, försäkringar eller bakgrund. Ett omdöme är en persons åsikt, inte en garanti från oss."] },
+      { heading: "Pengar, skatt och försäkring", body: ["Ingen betalning går genom Fixli. Ni kommer själva överens om pris och hur ni betalar.", "Den som får ersättning ansvarar själv för skatt och avgifter. Ni ansvarar också själva för att ha de försäkringar som behövs."], link: { href: "/tjana-pengar-lagligt", label: "Läs om skatt när du hjälper andra" } },
+      { heading: "Ditt innehåll", body: ["Du äger det du skriver och dina bilder. Du ger Fixli rätt att visa dem i tjänsten så länge de är publicerade. Lägg bara upp bilder du har rätt att använda."] },
+      { heading: "Ansvar", body: ["Vi gör vårt bästa för att tjänsten ska fungera, men kan inte lova att den alltid är tillgänglig eller fri från fel. Dina rättigheter enligt tvingande lag påverkas inte av villkoren."] },
+      { heading: "Avsluta och ändra", body: ["Du kan radera ditt konto när du vill under Säkerhet och konto. Om villkoren ändras på ett sätt som spelar roll för dig berättar vi det i förväg."] },
+      { heading: "Tvister", body: ["Hör av dig till oss först, så försöker vi lösa det. Svensk lag gäller."], link: { href: "/kontakt", label: "Kontakta oss" } },
+    ],
+  },
+  {
+    slug: "integritet", title: "Integritetspolicy", updated,
+    intro: "Här står vilka personuppgifter vi sparar, varför och hur länge.",
+    sections: [
+      { heading: "Det här sparar vi", body: [], list: ["Konto: namn, e-post, krypterat lösenord och att du intygat att du är minst 18 år. Loggar du in med till exempel Google eller Apple får vi namn, e-post och ibland en länk till din profilbild därifrån, men aldrig ditt lösenord", "Profil: profilbild, ort, beskrivning, kunskaper, ledig tid, bilder på tidigare jobb och omdömen", "Annonser: text, bilder, exakt plats och de kontaktuppgifter du lägger in", "Kommunikation: svar, chattmeddelanden, bilder och tidsförslag i chatten samt ärenden till oss", "Sparade annonser: bara du ser vilka du har sparat", "Säkerhet: rapporter, beslut, stoppade texter och vilka kontaktuppgifter ett konto har visat"] },
+      { heading: "Varför vi får göra det", body: ["Det mesta behövs för att kunna leverera tjänsten du har bett om, alltså för att uppfylla avtalet med dig. Skydd mot bedrägeri och missbruk bygger på vårt berättigade intresse av en trygg tjänst. Vissa uppgifter måste vi spara enligt lag, till exempel beslut om borttaget innehåll."] },
+      { heading: "Vad andra ser", body: ["Ditt namn, din profil, dina annonser och omdömen är synliga för alla. Det gäller även hur snabbt du brukar svara och hur många uppdrag du har slutfört. Kontaktuppgifter visas bara för konton med bekräftad e-post, och bara de du valt att visa.", "Chatten, med bilder och tider, ser bara du och den du skriver med. Granskare kan läsa enskilda meddelanden som har rapporterats eller fastnat i den automatiska kontrollen.", "Den exakta platsen visas aldrig. På kartan syns en punkt som är flyttad 300 till 500 meter i slumpad riktning."] },
+      { heading: "Hur länge", body: [], list: ["Konto, profil och annonser: tills du raderar dem", "Annonser utan konto: raderas 180 dagar efter att de avslutats", "Vilka kontaktuppgifter du har visat: 90 dagar", "Aviseringar och stoppade texter: 180 dagar", "Logg över beslut i adminpanelen, med det innehåll beslutet gällde: två år", "Avstängda konton: en kontrollsumma av e-postadressen, så länge avstängningen gäller, så att det inte går att skapa ett nytt konto"] },
+      { heading: "Vilka som hanterar uppgifter åt oss", body: ["Databas, inloggning och bilder ligger hos Supabase i Stockholm. Webbplatsen körs hos Vercel. Mejl skickas via Resend. Kartbilder hämtas från OpenFreeMap och platssökningar går via vår server till Photon, som drivs av Komoot i Tyskland.", "En del av företagen har ägare utanför EU. När uppgifter förs över dit ska det finnas godkända skyddsåtgärder, till exempel EU:s standardavtal."] },
+      { heading: "Dina rättigheter", body: [`Du kan hämta alla dina uppgifter och radera kontot själv under Säkerhet och konto. Mejla ${contactEmail} om du vill att vi rättar, begränsar eller slutar använda uppgifter.`, "Är du inte nöjd kan du klaga hos Integritetsskyddsmyndigheten, IMY."], link: { href: "https://www.imy.se", label: "Till IMY" } },
+    ],
+  },
+  {
+    slug: "cookies", title: "Cookies", updated,
+    intro: "Fixli använder bara det som krävs för att sidan ska fungera. Därför finns det inget att godkänna eller neka.",
+    sections: [
+      { heading: "Det här sparas i din webbläsare", body: [], list: ["sb-…-auth-token: håller dig inloggad. Sätts av Fixli när du loggar in och försvinner när du loggar ut, annars efter högst 400 dagar.", "sb-…-auth-token-code-verifier: gör inloggning via länk i mejl säker. Tas bort när länken har använts.", "fixli-utkast (lokal lagring): din påbörjade annons, så att inget försvinner. Tas bort när du publicerar."] },
+      { heading: "Det vi inte använder", body: ["Ingen annonsering, ingen spårning och ingen statistik som följer dig. Om det ändras frågar vi dig först, och då blir det lika lätt att säga nej som ja."] },
+      { heading: "Kartan", body: ["Kartbilderna hämtas från OpenFreeMap när du öppnar en karta. De sätter inga cookies, men ser din IP-adress som alla webbplatser gör."] },
+    ],
+  },
+  {
+    slug: "tjana-pengar-lagligt", title: "Tjäna pengar lagligt", updated,
+    intro: "Får du betalt för att hjälpa någon ska det oftast tas upp i deklarationen. Här är de vanligaste vägarna. Kontrollera alltid vad som gäller hos Skatteverket.",
+    sections: [
+      { heading: "Hobbyverksamhet", body: ["Hjälper du till då och då på fritiden, utan att det är ditt yrke, kan det räknas som hobby. Går det med överskott betalar du skatt och egenavgifter på överskottet. Du redovisar det på blankett T2 i din inkomstdeklaration.", "Du får dra av utgifter som hör till och som du betalat under året. Går det med underskott behöver du inte deklarera det, men spara underlagen. Underskottet kan dras av mot överskott i samma hobby de fem följande åren."], link: { href: "https://www.skatteverket.se/privat/skatter/arbeteochinkomst/inkomster/hobby.4.58d555751259e4d661680003940.html", label: "Skatteverket om hobby" } },
+      { heading: "Egenanställning", body: ["Du kan låta ett egenanställningsföretag, till exempel Frilans Finans, fakturera åt dig. De betalar ut lön, drar skatt och betalar arbetsgivaravgifter mot en avgift. Fixli har inget samarbete med något sådant företag."] },
+      { heading: "F-skatt och eget företag", body: ["Gör du det regelbundet, självständigt och för att tjäna pengar kan det räknas som näringsverksamhet. Då behöver du registrera företag och godkännas för F-skatt. Fixli är till för privatpersoner, så driver du företag är det inte rätt plats för dina annonser."], link: { href: "https://www.skatteverket.se/foretag", label: "Skatteverket för företag" } },
+      { heading: "Gentjänster", body: ["Att byta tjänster kan också ha ett värde som ska beskattas. Är du osäker, fråga Skatteverket."] },
+      { heading: "Bra vanor", body: [], list: ["Skriv upp vad du fått betalt, av vem och när", "Spara kvitton på det du köpt in", "Kom överens om priset skriftligt i chatten"] },
+    ],
+  },
+  {
+    slug: "tillganglighet", title: "Tillgänglighet", updated,
+    intro: "Fixli ska gå att använda för alla. Målet är nivå AA i WCAG 2.2.",
+    sections: [
+      { heading: "Så har vi gjort", body: ["Allt går att nå med tangentbord. Kartan har alltid en lista med samma annonser. Sidan följer din inställning för mörkt läge och mindre rörelse."] },
+      { heading: "Det vi vet brister", body: ["Sidan har inte granskats av en utomstående expert än. Att rita ett område på kartan kräver mus eller pekskärm. Välj Runt en plats i stället om du använder tangentbord."] },
+      { heading: "Säg till", body: ["Hittar du något som inte fungerar vill vi veta det."], link: { href: "/kontakt", label: "Rapportera ett hinder" } },
+    ],
+  },
+  {
+    slug: "sakerhetsbrister", title: "Rapportera säkerhetsbrister", updated,
+    intro: "Har du hittat ett säkerhetshål i Fixli? Tack för att du berättar det för oss först.",
+    sections: [
+      { heading: "Så gör du", body: [`Skriv till ${contactEmail}. Beskriv vad du hittat, hur man återskapar det och vad det kan leda till. Skriv på svenska eller engelska.`] },
+      { heading: "Det vi ber dig om", body: [], list: ["Använd egna testkonton och rör inte andras uppgifter", "Belasta inte tjänsten och skicka inte skräppost", "Ge oss rimlig tid att åtgärda felet innan du berättar om det"] },
+      { heading: "Det du kan räkna med", body: ["Vi svarar så snart vi kan och berättar när felet är löst. Följer du det som står här kommer vi inte att vidta rättsliga åtgärder mot dig. Vi betalar ingen belöning."] },
+    ],
+  },
+];
+
+export const helpTopics = [
+  { q: "Hur lägger jag upp en annons?", a: "Skriv med egna ord på startsidan vad du behöver, till exempel vad, var, när och pris. Då fyller vi i annonsen och frågar bara efter det som saknas. Du kan också trycka på Skapa annons och följa stegen. Det du skriver sparas i webbläsaren, så du kan ta en paus. Annonsen ligger uppe i 60 dagar och går att förlänga." },
+  { q: "Kostar det något?", a: "Nej. Det är gratis att lägga upp annonser och att svara. Fixli tar ingen del av det ni kommer överens om." },
+  { q: "Varför granskas min annons?", a: "Texten innehåller något som en person behöver titta på, eller så har flera av dina texter stoppats. Annonsen syns när den är godkänd." },
+  { q: "Varför syns inte mina bilder?", a: "De första bilderna från ett nytt konto granskas. När du har haft konto i en vecka och fått en bild godkänd visas nya bilder direkt." },
+  { q: "Kan andra se var jag bor?", a: "Nej. På kartan syns ett ungefärligt område. Adressen visas bara om du själv väljer det, och bara för den som är inloggad och öppnar dina kontaktuppgifter." },
+  { q: "Hur väljer jag vem som ska hjälpa mig?", a: "Gå till Mina annonser och öppna annonsen. Där ser du alla svar bredvid varandra. När du väljer någon öppnas en chatt." },
+  { q: "Hur bestämmer vi en tid?", a: "Öppna chatten och tryck på Föreslå tid. Den andra svarar med ett tryck. När tiden är bestämd kan du lägga den i kalendern, och ni får båda en påminnelse." },
+  { q: "Hur sparar jag en annons till senare?", a: "Tryck på hjärtat på annonsen. Alla du har sparat finns under Sparade. Ingen annan ser vad du sparar." },
+  { q: "Hur byter jag profilbild?", a: "Gå till Konto och välj en bild. Bilder från nya konton granskas innan andra ser dem. Där kan du också visa bilder på jobb du har gjort." },
+  { q: "Kan jag fråga samma person igen?", a: "Ja. Öppna Mina annonser, gå till det avslutade uppdraget och välj att fråga igen. Du får en färdig kopia att ändra, och personen får frågan direkt när du publicerar." },
+  { q: "När kan jag lämna omdöme?", a: "När ni båda har markerat att jobbet är klart. Du har 14 dagar på dig. Omdömena visas när båda har skrivit, eller när tiden har gått ut." },
+  { q: "Någon ber om pengar i förskott. Vad gör jag?", a: "Betala inte. Lämna aldrig ut koder eller BankID. Rapportera personen via menyn i chatten eller på profilen, och blockera den." },
+  { q: "Hur rapporterar jag en annons eller person?", a: "Tryck på Rapportera på annonsen, profilen eller meddelandet och välj vad som är fel. En person på Fixli tittar på det och du får besked. Den du rapporterar får inte veta vem du är." },
+  { q: "Min annons är borttagen eller mitt konto avstängt. Vad gör jag?", a: "Under Aviseringar och Mina annonser ser du varför. Där kan du också överklaga inom sex månader. En person läser det du skriver och svarar dig." },
+  { q: "Hur blockerar jag någon?", a: "Öppna chatten, tryck på de tre prickarna och välj Blockera. Då kan ingen av er skriva till den andra." },
+  { q: "Kan jag logga in med Google eller Apple?", a: "Ja, om knappen finns på inloggningssidan. Har du redan ett konto med samma e-postadress hamnar du i det. Fixli får aldrig se ditt lösenord hos dem och kan inte läsa din mejl." },
+  { q: "Jag har glömt lösenordet", a: "Välj Glömt lösenordet på inloggningssidan, så får du en länk i mejlen." },
+  { q: "Hur raderar jag mitt konto?", a: "Gå till Konto och sedan Säkerhet och konto. Längst ner kan du radera kontot. Det går inte att ångra." },
+  { q: "Hur får jag notiser i telefonen?", a: "Gå till Bevakningar och slå på notiser. På iPhone behöver du först lägga Fixli på hemskärmen från Safari." },
+];

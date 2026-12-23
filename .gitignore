@@ -1,0 +1,23 @@
+node_modules/
+.next/
+.next-demo/
+public/maplibre/
+out/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.vercel/
+supabase/.temp/
+supabase/.branches/
+*.lnk
+ADMIN-INLOGGNING.txt
+.next-build/
+*.tmp*
+# Interna anteckningar och originalbilder. Behövs inte för att bygga.
+docs/
+assets/
