@@ -14,6 +14,8 @@ const active = (columns: string, options = {}) =>
 
 // Del 0 är fasta sidor och landningssidor. Resten är annonser, uppdelade i lagom stora filer.
 export async function generateSitemaps() {
+  // Körs även när appen byggs, då nyckeln och databasen kan saknas. Antalet räknas om vid varje besök.
+  if (!process.env.SUPABASE_SECRET_KEY) return [{ id: 0 }];
   const { count } = await active("id", { count: "exact", head: true });
   return Array.from({ length: 1 + Math.ceil((count ?? 0) / SIZE) }, (_, id) => ({ id }));
 }
