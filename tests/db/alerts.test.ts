@@ -87,3 +87,28 @@ describe("krascher", () => {
     for (const call of ["admin_alerts()", "admin_test_alert()"]) await expect(db.as(user, `select public.${call}`, [], "aal2"), call).rejects.toThrow("forbidden");
   });
 });
+
+describe("säkerhetskopior", () => {
+  const reader = async (sql: string) => db.pg.transaction(async (tx) => { await tx.exec("set local role backup_reader"); return (await tx.query(sql)).rows; });
+
+  it("larmar när kopiorna slutat komma, men inte innan den första", async () => {
+    const check = () => db.admin("select private.check_backup()");
+    await check();
+    expect(await mails()).toEqual([]);
+    await reader("select private.backup_done(1000)");
+    await check();
+    expect(await mails()).toEqual([]);
+    await db.admin("update private.backup_state set last_backup = now() - interval '4 days'");
+    await check();
+    await check();
+    expect((await mails()).map((m) => m.body.subject)).toEqual(["Säkerhetskopian av Fixli har slutat fungera"]);
+  });
+
+  it("kontot ser allt men kan inte ändra något", async () => {
+    await db.user("Doris");
+    expect(await reader("select 1 from public.profiles")).not.toEqual([]);
+    for (const sql of ["delete from public.profiles", "update private.backup_state set bytes = 1", "select private.send_alert('a', 'b')", "select public.save_alert_key('x')"]) {
+      await expect(reader(sql), sql).rejects.toThrow(/permission denied/);
+    }
+  });
+});
