@@ -4,8 +4,8 @@ import { getCategories } from "@/lib/listings";
 import { infoPages } from "@/lib/pages";
 import { listingHref, type ListingRef } from "@/lib/shared";
 import { createServiceClient } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se";
 const SIZE = 5000;
 export const dynamic = "force-dynamic";
 

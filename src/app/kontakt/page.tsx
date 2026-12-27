@@ -5,6 +5,7 @@ import { getCategories, getListing } from "@/lib/listings";
 import { listingHref } from "@/lib/shared";
 import { getUser } from "@/lib/supabase";
 import { ContactForm } from "./contact-form";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Kontakt", description: "Skriv till Fixli om du behöver hjälp eller vill anmäla något." };
 
@@ -18,7 +19,7 @@ export default async function ContactPage({ searchParams }: PageProps<"/kontakt"
       <div className="wrap max-w-2xl pt-10 lg:pt-14">
         <h1 className="text-4xl font-extrabold">Rapportera en annons</h1>
         <p className="mb-8 mt-4 text-lg text-muted">Berätta vad som är fel med <strong className="text-ink">{listing.title}</strong>. En person på Fixli läser det. Den som lagt upp annonsen får inte veta vem du är.</p>
-        <ContactForm email={user?.email ?? ""} report={{ title: listing.title, url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se"}${listingHref(listing, categories)}` }} />
+        <ContactForm email={user?.email ?? ""} report={{ title: listing.title, url: `${site}${listingHref(listing, categories)}` }} />
       </div>
     );
   }

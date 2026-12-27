@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safePath } from "@/lib/paths";
 import { getProviders } from "@/lib/providers";
 import { createClient } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
 // Skickar vidare till Google, Apple eller någon annan påslagen tjänst.
 export async function GET(request: NextRequest) {
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,
     options: {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback${till ? `?next=${encodeURIComponent(till)}` : ""}`,
+      redirectTo: `${site}/auth/callback${till ? `?next=${encodeURIComponent(till)}` : ""}`,
       ...(provider === "google" && { queryParams: { prompt: "select_account" } }),
       ...(provider === "azure" && { scopes: "email" }),
     },

@@ -7,6 +7,7 @@ import { ListingCard } from "@/components/listing-card";
 import { getIndexLimit, getLandingCounts, sumBy } from "@/lib/landing";
 import { getCategories, searchListings } from "@/lib/listings";
 import { priceLabel, priceRange, searchHref, type Category } from "@/lib/shared";
+import { site } from "@/lib/site";
 
 type Target = { kategori?: string; ort?: string };
 
@@ -47,7 +48,6 @@ export async function LandingPage(target: Target) {
   const cities = [...sumBy(counts.filter((c) => !category || c.category === category.slug), (c) => c.city_slug).values()].filter((c) => c.n >= limit && c.city_slug !== target.ort).sort((a, b) => b.n - a.n).slice(0, 16);
   const others = [...sumBy(counts.filter((c) => !target.ort || c.city_slug === target.ort), (c) => c.category).values()].filter((c) => c.category !== category?.slug).sort((a, b) => b.n - a.n).slice(0, 12);
   const children = categories.filter((c) => c.parent_id === category?.id);
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se";
   const questions = [
     { q: `Vad kostar ${category ? category.name.toLowerCase() : "hjälp"}${city ? ` i ${city}` : ""}?`, a: range ? `Bland annonserna med fast pris här ligger de flesta mellan ${priceLabel({ price_type: "fixed", price_amount: range.low })} och ${priceLabel({ price_type: "fixed", price_amount: range.high })}. Ni kommer själva överens om priset.` : "Ni kommer själva överens om priset. Det kan vara en fast summa, ett timpris eller en gentjänst." },
     { q: "Hur kontaktar jag någon?", a: "Skapa ett konto och svara på annonsen. Ni kan chatta utan att lämna ut telefonnummer." },

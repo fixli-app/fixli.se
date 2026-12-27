@@ -7,6 +7,7 @@ import { listingHref, mainCategory, priceLabel, timingLabel, type ListingSummary
 import { requireUser } from "@/lib/social";
 import { createClient } from "@/lib/supabase";
 import { PrintButton } from "./print-button";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Affisch", robots: { index: false } };
 
@@ -18,7 +19,7 @@ export default async function PosterPage({ params }: { params: Promise<{ id: str
   if (error || data.status !== "published") notFound();
   const listing = data as ListingSummary & { description: string };
   const categories = await getCategories();
-  const url = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se") + listingHref(listing, categories);
+  const url = site + listingHref(listing, categories);
   const qr = await QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M" });
   return (
     <div className="px-4 pt-8">

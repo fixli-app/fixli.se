@@ -7,13 +7,14 @@ import { FavoritesProvider } from "@/components/favorites";
 import { BottomNav, Dot, Footer, HeaderBar } from "@/components/navigation";
 import { ServiceWorker } from "@/components/service-worker";
 import { getFavoriteIds, getUnread } from "@/lib/social";
+import { site } from "@/lib/site";
 import { getUser } from "@/lib/supabase";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-schibsted" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se"),
+  metadataBase: new URL(site),
   title: { default: "Fixli: hjälp med vardagen, nära dig", template: "%s | Fixli" },
   openGraph: { siteName: "Fixli", locale: "sv_SE", type: "website", images: [{ url: "/bilder/delning.jpg", width: 1200, height: 630 }] },
   appleWebApp: { capable: true, title: "Fixli" },

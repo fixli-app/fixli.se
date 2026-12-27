@@ -6,6 +6,7 @@ import { withinLimit } from "@/lib/limit";
 import { safePath } from "@/lib/paths";
 import { afterSignIn } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
 export type FormState = { error?: string; sentTo?: string; name?: string; email?: string; unconfirmed?: boolean };
 
@@ -34,7 +35,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     password: parsed.data.password,
     options: {
       data: { display_name: parsed.data.name, age_confirmed: "true" },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=${encodeURIComponent(safePath(text(form, "till"), "/valkommen"))}`,
+      emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(safePath(text(form, "till"), "/valkommen"))}`,
     },
   });
   if (error) {
@@ -100,7 +101,7 @@ export async function confirmLink(form: FormData) {
 export async function resendConfirmation(address: string): Promise<{ message: string }> {
   if (!email.safeParse(address).success || !(await withinLimit("bekrafta", 5))) return { message: "Vänta en stund och försök igen." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/valkommen` } });
+  const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: `${site}/auth/callback?next=/valkommen` } });
   return { message: error?.status === 429 ? "Vi har nyss skickat ett mejl. Vänta en minut och försök igen." : "Skickat. Titta även i skräpposten." };
 }
 

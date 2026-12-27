@@ -11,8 +11,8 @@ import { searchHref, slugify } from "@/lib/shared";
 import { ensureComplete, getProfile } from "@/lib/social";
 import { getUser } from "@/lib/supabase";
 import { getTodos } from "@/lib/today";
+import { site } from "@/lib/site";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se";
 const organization = {
   "@context": "https://schema.org",
   "@graph": [
@@ -30,6 +30,7 @@ const steps = [
 const safety = [
   ["Din adress stannar hos dig", "På kartan syns bara ett ungefärligt område, 300 till 500 meter från rätt plats."],
   ["Kontaktuppgifter är skyddade", "Bara konton med bekräftad e-post kan se dem, och bara det du själv valt att visa."],
+  ["Vi ber bara om det som behövs", "Loggar du in med Google använder vi bara ditt namn och din e-post, för att skapa ditt konto. Vi säljer aldrig uppgifter."],
   ["Omdömen åt båda håll", "De visas när båda har skrivit, eller efter 14 dagar. Ingen kan alltså svara med samma mynt."],
 ];
 

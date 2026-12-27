@@ -17,6 +17,7 @@ import {
 } from "@/lib/shared";
 import { getProfile } from "@/lib/social";
 import { getUser } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
 export type ListingParams = Promise<{ kategori: string; ort: string; annons: string }>;
 
@@ -89,7 +90,6 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
   ]);
   const others = similar.listings.filter((l) => l.id !== listing.id).slice(0, 4);
 
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se";
   const crumbs = [
     { name: "Annonser", href: "/sok" },
     ...(main ? [{ name: main.name, href: searchHref({ kategori: [main.slug] }) }] : []),

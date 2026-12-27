@@ -8,6 +8,7 @@ import { withinLimit } from "@/lib/limit";
 import { safePath } from "@/lib/paths";
 import type { ActionResult } from "@/lib/shared";
 import { createClient, createServiceClient, getUser } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
 const no = (error: string) => ({ ok: false, error }) as const;
 const password = z.string().min(10, "Lösenordet behöver minst 10 tecken.").max(72, "Lösenordet får vara högst 72 tecken.");
@@ -76,7 +77,7 @@ export async function requestReset(email: string): Promise<ActionResult> {
   if (!z.email().safeParse(email.trim()).success) return no("Skriv en giltig e-postadress.");
   if (!(await withinLimit("losenord", 5))) return no("Du har bett om flera länkar på kort tid. Vänta en stund.");
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/nytt-losenord` });
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${site}/auth/callback?next=/nytt-losenord` });
   if (error?.code === "over_email_send_rate_limit") return no("För många mejl har skickats just nu. Försök igen om en stund.");
   return { ok: true };
 }

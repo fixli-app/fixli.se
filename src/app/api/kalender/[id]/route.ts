@@ -1,6 +1,7 @@
 import { getConversation } from "@/lib/social";
 import { personName } from "@/lib/shared";
 import { createClient, getUser } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
 const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "");
 const escape = (text: string) => text.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
@@ -14,7 +15,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (data?.status !== "accepted") return new Response(null, { status: 404 });
   const conversation = await getConversation(data.conversation_id);
   const start = new Date(data.starts_at);
-  const url = `${process.env.NEXT_PUBLIC_SITE_URL}/meddelanden/${data.conversation_id}`;
+  const url = `${site}/meddelanden/${data.conversation_id}`;
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Fixli//SV", "BEGIN:VEVENT", `UID:${id}@fixli.se`, `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`, `DTEND:${stamp(new Date(start.getTime() + 3_600_000))}`,

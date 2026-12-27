@@ -44,7 +44,7 @@ Migrationerna ligger i `supabase/migrations`. Filnamnen motsvarar versionerna i 
 ## Publicera
 
 1. Importera förrådet i Vercel. Inställningarna för Next.js hittas automatiskt.
-2. Lägg in värdena från `.env.example` som miljövariabler i Vercel. `NEXT_PUBLIC_SITE_URL` ska vara `https://fixli.se`.
+2. Lägg in värdena från `.env.example` som miljövariabler i Vercel. `NEXT_PUBLIC_SITE_URL` ska vara `https://www.fixli.se`, som också är standardvärdet.
 3. Peka domänen mot Vercel. Välj `fixli.se` som huvuddomän och låt `www` skicka vidare.
 4. I Supabase, under Authentication och URL Configuration: sätt Site URL till `https://fixli.se` och lägg till `https://fixli.se/**`.
 5. Koppla mejlen, se nedan.

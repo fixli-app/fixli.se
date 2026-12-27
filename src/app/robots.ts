@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { generateSitemaps } from "./sitemap";
+import { site } from "@/lib/site";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se";
 export const dynamic = "force-dynamic";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {

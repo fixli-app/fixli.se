@@ -1,8 +1,8 @@
 import "server-only";
 import { contactEmail } from "@/lib/contact";
 import { createServiceClient } from "@/lib/supabase";
+import { site } from "@/lib/site";
 
-const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://fixli.se";
 export const mailReady = Boolean(process.env.RESEND_API_KEY);
 const escape = (text: string) => text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 

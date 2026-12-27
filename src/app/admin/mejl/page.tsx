@@ -5,18 +5,18 @@ import { ageLabel } from "@/lib/shared";
 import { requireAdmin } from "@/lib/staff";
 import { TestMail } from "../controls";
 import { getMail } from "../data";
+import { site } from "@/lib/site";
 
 export default async function AdminMail() {
   await requireAdmin("/admin/mejl");
   const [m, head] = await Promise.all([getMail(), headers()]);
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
   const host = head.get("x-forwarded-host") ?? head.get("host") ?? "";
   const checks: [boolean, string, string][] = [
     [mailReady, "Mejltjänsten är kopplad", mailReady ? "Skicka ett provmejl för att se att det kommer fram." : "RESEND_API_KEY saknas i Vercel. Inga mejl skickas."],
     [Boolean(process.env.SEND_EMAIL_HOOK_SECRET) && Boolean(m.last_account), "Bekräftelse och nytt lösenord",
       !process.env.SEND_EMAIL_HOOK_SECRET ? "SEND_EMAIL_HOOK_SECRET saknas i Vercel. Nya användare kan inte bekräfta sin e-post." : m.last_account ? `Senaste mejlet skickades ${ageLabel(m.last_account).toLowerCase()}.` : "Nyckeln finns, men inget mejl har skickats än. Prova Glömt lösenordet."],
     [Boolean(m.last_call), "Schemat når webbplatsen", m.last_call ? `Senaste anropet kom ${ageLabel(m.last_call).toLowerCase()}. Det anropar bara när något ska skickas.` : "Inget anrop har kommit än. Det sker första gången något ska skickas."],
-    [URL.parse(site)?.host === host, "Adressen stämmer", URL.parse(site)?.host === host ? site : `NEXT_PUBLIC_SITE_URL är ${site || "tom"}, men sidan visas på ${host}. Gör den ena till huvudadress i Vercel.`],
+    [URL.parse(site)?.host === host, "Adressen stämmer", URL.parse(site)?.host === host ? site : `Appen länkar till ${site}, men sidan visas på ${host}. Gör den ena till huvudadress i Vercel.`],
   ];
   const bar = (used: number, max: number) => <span aria-hidden className="mt-2 block h-2 overflow-hidden rounded-full bg-line"><span style={{ width: `${Math.min(100, (used / max) * 100)}%` }} className={`block h-full ${used / max > 0.8 ? "bg-seek" : "bg-primary"}`} /></span>;
   return (
