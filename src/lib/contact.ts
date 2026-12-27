@@ -1,1 +1,1 @@
-export const contactEmail = "Fixli-konto@outlook.com";
+export const contactEmail = "info@fixli.se";

@@ -44,7 +44,7 @@ async function post(mail: Mail) {
       ...(mail.key && { "idempotency-key": mail.key }),
     },
     body: JSON.stringify({
-      from: process.env.MAIL_FROM || "Fixli <hej@fixli.se>",
+      from: process.env.MAIL_FROM || "Fixli <info@fixli.se>",
       to: [mail.to],
       subject: mail.subject.replace(/[\r\n]+/g, " "),
       html: layout(mail.heading, mail.blocks, mail.unsubscribe),
