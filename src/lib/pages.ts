@@ -16,10 +16,10 @@ export const infoPages: InfoPage[] = [
     ],
   },
   {
-    slug: "regler", title: "Regler", updated,
+    slug: "regler", title: "Regler", updated: "2026-12-27",
     intro: "Reglerna gäller annonser, svar, chatt, profiler, omdömen och bilder.",
     sections: [
-      { heading: "Det här får inte finnas på Fixli", body: [], list: ["Sexuella tjänster eller sexuellt innehåll", "Droger, narkotika och dopningsmedel", "Hot, våld och vapen", "Stöldgods, bedrägerier och andra brott", "Hets eller kränkningar mot en person eller grupp", "Reklam för företag och kedjebrev"] },
+      { heading: "Det här får inte finnas på Fixli", body: [], list: ["Sexuella tjänster eller sexuellt innehåll", "Nakenbilder och intima bilder av någon, även sådana som är skapade eller ändrade med AI", "Droger, narkotika och dopningsmedel", "Hot, våld och vapen", "Stöldgods, bedrägerier och andra brott", "Hets eller kränkningar mot en person eller grupp", "Reklam för företag och kedjebrev"] },
       { heading: "Arbete som kräver behörighet", body: ["Fasta elinstallationer får bara utföras av ett registrerat elinstallationsföretag. Även vissa arbeten med vatten, avlopp och gas kräver särskild behörighet. Erbjud inte sådant om du inte har den, och fråga alltid innan du anlitar någon."] },
       { heading: "Så kontrollerar vi", body: ["Texter kontrolleras automatiskt mot en ordlista. Det som är tydligt förbjudet stoppas direkt. Det som är tveksamt granskas av en person. Bilder från nya konton granskas innan de visas.", "Alla kan rapportera annonser, även utan konto. Är du inloggad kan du också rapportera profiler, omdömen och enskilda meddelanden. Den du rapporterar får inte veta vem du är, och du får besked när vi har tittat på det. Du får alltid en motivering om vi tar bort något du har skrivit, och du kan överklaga i sex månader."] },
       { heading: "Vad som kan hända", body: ["Vi kan ta bort innehåll, granska nästa sak du skriver eller stänga av kontot. Vid misstanke om brott kan vi lämna uppgifter till polisen när lagen kräver det."] },

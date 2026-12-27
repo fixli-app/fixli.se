@@ -17,7 +17,7 @@ const organization = {
   "@context": "https://schema.org",
   "@graph": [
     { "@type": "Organization", name: "Fixli", url: site, logo: `${site}/ikoner/512.png`, email: contactEmail },
-    { "@type": "WebSite", name: "Fixli", url: site, inLanguage: "sv-SE" },
+    { "@type": "WebSite", name: "Fixli", url: site, inLanguage: "sv-SE", description: "Fixli är en gratis svensk anslagstavla där privatpersoner i samma område hjälper varandra med vardagen: flytt, trädgård, husdjur, teknik och annat." },
   ],
 };
 
@@ -27,10 +27,15 @@ const steps = [
   ["Hjälps åt", "När båda har bekräftat att det är klart kan ni lämna omdömen om varandra."],
 ];
 
+const about = [
+  ["Vad det är till för", "Att hitta någon i närheten som kan hjälpa till, eller någon som behöver din hjälp. Det kan vara att bära en soffa, klippa gräset, rasta hunden eller få igång datorn."],
+  ["Varför man har ett konto", "Kontot behövs för att svara på annonser, chatta och lämna omdömen. Du skapar det med e-post eller med Google. Från Google använder vi bara ditt namn och din e-post, för att logga in dig. Vi säljer aldrig uppgifter."],
+  ["Vad som inte är tillåtet", "Sexuellt innehåll och nakenbilder är förbjudet, även bilder som är skapade eller ändrade med AI. Fixli har inga AI-verktyg, och bilder från nya konton granskas innan de visas."],
+];
+
 const safety = [
   ["Din adress stannar hos dig", "På kartan syns bara ett ungefärligt område, 300 till 500 meter från rätt plats."],
   ["Kontaktuppgifter är skyddade", "Bara konton med bekräftad e-post kan se dem, och bara det du själv valt att visa."],
-  ["Vi ber bara om det som behövs", "Loggar du in med Google använder vi bara ditt namn och din e-post, för att skapa ditt konto. Vi säljer aldrig uppgifter."],
   ["Omdömen åt båda håll", "De visas när båda har skrivit, eller efter 14 dagar. Ingen kan alltså svara med samma mynt."],
 ];
 
@@ -71,7 +76,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div>
             <h1 className="text-[2.1rem] font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.4rem]">{user ? `Hej ${profile?.display_name ?? ""}`.trim() : <><span className="block">Skriv vad du behöver.</span> <span className="block text-primary">Vi gör annonsen.</span></>}</h1>
             <p className={`mt-3 max-w-xl text-pretty text-lg text-muted ${todos.length ? "max-lg:hidden" : ""}`}>
-              {user ? "Vad behöver du hjälp med?" : "På Fixli hjälper privatpersoner varandra med vardagen, nära där du bor."}
+              {user ? "Vad behöver du hjälp med?" : "Fixli är en gratis anslagstavla där privatpersoner i samma område hjälper varandra med vardagen. Lägg upp en annons eller svara på någon annans."}
             </p>
           </div>
           <div className="min-w-0 pb-8 lg:col-start-1 lg:row-start-2 lg:pb-14">
@@ -132,6 +137,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </ul>
       </section>
       {!user && (<>
+      <section className="wrap pt-20" aria-labelledby="om-fixli">
+        <h2 id="om-fixli" className="text-2xl font-bold sm:text-3xl">Vad är Fixli?</h2>
+        <p className="mt-3 max-w-3xl text-lg text-muted">Fixli är en svensk webbplats där privatpersoner hjälper varandra med vardagssysslor. Du lägger upp en annons om det du behöver hjälp med eller kan hjälpa till med. Den syns på en karta, och sedan kommer ni överens i chatten.</p>
+        <dl className="mt-6 grid gap-4 md:grid-cols-3">
+          {about.map(([title, text]) => (
+            <div key={title} className="rounded-2xl border border-line bg-surface p-5"><dt className="text-lg font-bold">{title}</dt><dd className="mt-1 text-muted">{text}</dd></div>
+          ))}
+        </dl>
+        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2"><Link href="/om" className="link">Mer om Fixli</Link><Link href="/regler" className="link">Reglerna</Link><Link href="/integritet" className="link">Integritetspolicy</Link></p>
+      </section>
+
       <section className="wrap grid items-center gap-10 pt-20 lg:grid-cols-[1fr_1.2fr]" aria-labelledby="sa-funkar-det">
         <Image
           src="/bilder/checklista.webp"
