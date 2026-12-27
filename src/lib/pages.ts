@@ -97,6 +97,7 @@ export const helpTopics = [
   { q: "Varför syns inte mina bilder?", a: "De första bilderna från ett nytt konto granskas. När du har haft konto i en vecka och fått en bild godkänd visas nya bilder direkt." },
   { q: "Kan andra se var jag bor?", a: "Nej. På kartan syns ett ungefärligt område. Adressen visas bara om du själv väljer det, och bara för den som är inloggad och öppnar dina kontaktuppgifter." },
   { q: "Hur väljer jag vem som ska hjälpa mig?", a: "Gå till Mina annonser och öppna annonsen. Där ser du alla svar bredvid varandra. När du väljer någon öppnas en chatt." },
+  { q: "Vad betyder Pågående?", a: "Att någon redan är vald till uppdraget. Då ser bara de som är med vad det handlar om, alla andra ser ett suddigt kort. När alla har markerat det som klart försvinner det. Blir det inget av kan någon av dem öppna det igen, och då syns det för alla." },
   { q: "Hur bestämmer vi en tid?", a: "Öppna chatten och tryck på Föreslå tid. Den andra svarar med ett tryck. När tiden är bestämd kan du lägga den i kalendern, och ni får båda en påminnelse." },
   { q: "Hur sparar jag en annons till senare?", a: "Tryck på hjärtat på annonsen. Alla du har sparat finns under Sparade. Ingen annan ser vad du sparar." },
   { q: "Hur byter jag profilbild?", a: "Gå till Konto och välj en bild. Bilder från nya konton granskas innan andra ser dem. Där kan du också visa bilder på jobb du har gjort." },

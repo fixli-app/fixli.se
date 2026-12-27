@@ -1,6 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { admin, newcomer, next, PASSWORD, person, staff } from "./helpers";
+import { admin, newcomer, next, PASSWORD, person, publish, staff } from "./helpers";
 
 test("bilder rensas, granskas och visas först efter godkännande", async ({ browser }) => {
   test.setTimeout(120_000);
@@ -57,18 +57,6 @@ test("bilder rensas, granskas och visas först efter godkännande", async ({ bro
   await guest.getByRole("button", { name: /^Visa / }).first().click();
   await expect(guest.getByRole("dialog").getByRole("img")).toBeVisible();
 });
-
-async function publish(page: Page, title: string) {
-  await page.goto(`/skapa?text=${encodeURIComponent(`${title} i Örebro på lördag, 400 kr. Ring 070-174 06 99`)}`);
-  await expect(page.getByText(/1 sak kvar/)).toBeVisible({ timeout: 15_000 });
-  if (await page.getByRole("heading", { name: "Var är det?" }).isVisible()) await next(page);
-  await page.getByRole("checkbox", { name: "Telefon" }).check();
-  await next(page);
-  await page.getByRole("button", { name: "Publicera" }).click();
-  await page.getByRole("link", { name: "Visa annonsen" }).click();
-  await page.waitForURL("**/uppdrag/**");
-  return page.url();
-}
 
 test("rapport, borttagning, överklagan och admins överblick", async ({ browser }) => {
   test.setTimeout(240_000);

@@ -10,7 +10,7 @@ const SIZE = 5000;
 export const dynamic = "force-dynamic";
 
 const active = (columns: string, options = {}) =>
-  createServiceClient().from("listings").select(columns, options).eq("status", "published").eq("review_state", "clear");
+  createServiceClient().from("listings").select(columns, options).eq("status", "published").eq("review_state", "clear").is("taken_at", null);
 
 // Del 0 är fasta sidor och landningssidor. Resten är annonser, uppdelade i lagom stora filer.
 export async function generateSitemaps() {

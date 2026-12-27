@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Check, CircleCheckBig, Flag, HandHelping, LoaderCircle, MessageCircle, Repeat, Star, X } from "lucide-react";
 import {
-  answerInterest, confirmDone, report, sendInterest, startConversation, withdrawInterest, writeReview,
+  answerInterest, confirmDone, report, sendInterest, startConversation, releaseInterest, withdrawInterest, writeReview,
 } from "@/app/meddelanden/actions";
 import type { ActionResult, Interest, Kind, PriceType } from "@/lib/shared";
 
@@ -116,6 +116,8 @@ export function InterestActions({ interest, inChat = false }: { interest: Intere
   const router = useRouter();
   const { pending, error, run } = useAction();
   const [confirming, setConfirming] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const taken = interest.listing.taken;
   const { id, status, role, my_done: mine, other_done: theirs, reviewed } = interest;
   const name = interest.other?.display_name ?? "Den andra";
   const chat = interest.conversation_id && !inChat && (
@@ -128,7 +130,7 @@ export function InterestActions({ interest, inChat = false }: { interest: Intere
         <div className="flex flex-wrap gap-3">
           <button type="button" className="btn" disabled={pending}
             onClick={() => run(() => answerInterest(id, true), (r) => r.conversation_id && router.push(`/meddelanden/${r.conversation_id}`))}>
-            {pending ? <Spinner /> : <Check size={20} aria-hidden />} Välj {name}
+            {pending ? <Spinner /> : <Check size={20} aria-hidden />} {taken ? `Välj även ${name}` : `Välj ${name}`}
           </button>
           <button type="button" className="btn-quiet" disabled={pending} onClick={() => run(() => answerInterest(id, false))}>Tacka nej</button>
         </div>
@@ -136,7 +138,15 @@ export function InterestActions({ interest, inChat = false }: { interest: Intere
       {status === "sent" && role === "sender" && (
         <button type="button" className="chip" disabled={pending} onClick={() => run(() => withdrawInterest(id))}>Dra tillbaka</button>
       )}
-      {status === "accepted" && !mine && (
+      {leaving ? (
+        <div className="space-y-3 rounded-2xl bg-page p-4">
+          <p>{interest.listing.kind === "offer" ? `${name} får veta att det inte blir av.` : role === "owner" ? `${name} får veta att valet är ändrat, och uppdraget syns för alla igen.` : `${name} får veta det, och uppdraget syns för alla igen.`}</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" autoFocus className="chip !border-primary text-primary" disabled={pending} onClick={() => run(() => releaseInterest(id), () => setLeaving(false))}>Ja, det blir inget</button>
+            <button type="button" className="chip" onClick={() => setLeaving(false)}>Avbryt</button>
+          </div>
+        </div>
+      ) : status === "accepted" && !mine && (
         confirming ? (
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold">Är jobbet gjort?</p>
@@ -147,6 +157,7 @@ export function InterestActions({ interest, inChat = false }: { interest: Intere
           <div className="flex flex-wrap items-center gap-3">
             {chat}
             <button type="button" className={theirs ? "btn" : "btn-quiet"} onClick={() => setConfirming(true)}><CircleCheckBig size={19} aria-hidden /> Markera som klart</button>
+            <button type="button" className="chip" onClick={() => setLeaving(true)}>{role === "owner" ? "Det blev inget av" : "Jag kan inte längre"}</button>
             {theirs && <p className="text-sm text-muted">{name} säger att det är klart.</p>}
           </div>
         )

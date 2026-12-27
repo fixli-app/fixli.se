@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SaveButton } from "@/components/favorites";
-import { Clock3, MapPin, Zap } from "lucide-react";
+import { Clock3, Hourglass, MapPin, Zap } from "lucide-react";
 import {
   ageLabel, distanceLabel, KINDS, listingHref, mainCategory, mediaUrl, priceLabel, timingLabel,
   type Category, type Kind, type ListingSummary,
@@ -16,12 +16,17 @@ export function KindBadge({ kind }: { kind: Kind }) {
   );
 }
 
-export function ListingCard({ listing, categories, active = false, compact = false, priority = false }: {
+export function OngoingBadge() {
+  return <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-bold text-page"><Hourglass size={12} aria-hidden /> Pågående</span>;
+}
+
+export function ListingCard({ listing, categories, active = false, compact = false, priority = false, ongoing = false }: {
   listing: ListingSummary;
   categories: Category[];
   active?: boolean;
   compact?: boolean;
   priority?: boolean;
+  ongoing?: boolean;
 }) {
   const category = mainCategory(categories, listing.category_id);
   return (
@@ -39,8 +44,8 @@ export function ListingCard({ listing, categories, active = false, compact = fal
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
         <SaveButton id={listing.id} className={`absolute z-10 ${compact ? "bottom-2 right-2" : "right-2 top-2"}`} />
         <div className={`flex flex-wrap items-center gap-2 ${compact ? "" : "pr-9"}`}>
-          <KindBadge kind={listing.kind} />
-          {listing.urgent && (
+          {ongoing ? <OngoingBadge /> : <KindBadge kind={listing.kind} />}
+          {!ongoing && listing.urgent && (
             <span className="inline-flex items-center gap-1 text-xs font-bold text-seek">
               <Zap size={14} aria-hidden fill="currentColor" /> Brådskande
             </span>

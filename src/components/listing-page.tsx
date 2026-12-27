@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Banknote, CalendarDays, ChevronRight, Clock3, Flag, MapPin, Pencil, TriangleAlert, Zap } from "lucide-react";
-import { KindBadge, ListingCard } from "@/components/listing-card";
+import { KindBadge, ListingCard, OngoingBadge } from "@/components/listing-card";
 import { AvailabilityGrid } from "@/components/availability";
 import { SaveButton } from "@/components/favorites";
 import { Gallery } from "@/components/gallery";
@@ -11,7 +11,7 @@ import { PersonLine } from "@/components/person";
 import { ListingReply, ReportButton } from "@/components/social";
 import { StaffTools } from "@/components/staff-tools";
 import { AreaMap, ContactBox, ShareButton } from "@/components/listing-parts";
-import { getCategories, getListing, searchListings } from "@/lib/listings";
+import { getCategories, getListing, getTaken, searchListings } from "@/lib/listings";
 import {
   ageLabel, formatDate, hasAvailability, listingHref, mainCategory, PRICE_TYPES, priceLabel, replyLabel, searchHref, timingLabel, TIMINGS,
 } from "@/lib/shared";
@@ -20,16 +20,35 @@ import { getUser } from "@/lib/supabase";
 
 export type ListingParams = Promise<{ kategori: string; ort: string; annons: string }>;
 
+const shortIdOf = async (params: ListingParams) => /(?:^|-)([a-z0-9]{8})$/.exec((await params).annons)?.[1];
 async function load(params: ListingParams) {
-  const { annons } = await params;
-  const shortId = /(?:^|-)([a-z0-9]{8})$/.exec(annons)?.[1];
-  const listing = shortId ? await getListing(shortId) : null;
-  return listing;
+  const shortId = await shortIdOf(params);
+  return shortId ? getListing(shortId) : null;
+}
+async function loadTaken(params: ListingParams) {
+  const shortId = await shortIdOf(params);
+  return shortId ? getTaken(shortId) : null;
+}
+
+// Det andra ser när någon redan är vald.
+async function TakenPage({ category, city }: { category: string; city: string }) {
+  const categories = await getCategories();
+  const main = mainCategory(categories, categories.find((c) => c.slug === category)?.id ?? null);
+  const { listings } = await searchListings({ kategori: main ? [main.slug] : [], typ: "soker" }, categories, 4, city);
+  return (
+    <div className="wrap max-w-4xl pt-14">
+      <OngoingBadge />
+      <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">Någon är redan vald</h1>
+      <p className="mb-7 mt-3 max-w-lg text-lg text-muted">Uppdraget pågår och visas bara för dem det gäller. Blir det inget av öppnas det för alla igen.</p>
+      <Link href={searchHref({ typ: "soker", kategori: main ? [main.slug] : [] })} className="btn">Visa lediga uppdrag</Link>
+      {listings.length > 0 && <ul className="mt-12 grid gap-4 md:grid-cols-2">{listings.map((l) => <li key={l.id}><ListingCard listing={l} categories={categories} /></li>)}</ul>}
+    </div>
+  );
 }
 
 export async function listingMetadata(params: ListingParams): Promise<Metadata> {
   const listing = await load(params);
-  if (!listing) return { title: "Annonsen finns inte", robots: { index: false } };
+  if (!listing) return { title: (await loadTaken(params)) ? "Uppdraget pågår" : "Annonsen finns inte", robots: { index: false } };
   const categories = await getCategories();
   const description = `${priceLabel(listing)} i ${listing.city}. ${listing.description}`.replace(/\s+/g, " ").slice(0, 155);
   const url = listingHref(listing, categories);
@@ -39,7 +58,7 @@ export async function listingMetadata(params: ListingParams): Promise<Metadata> 
     title: `${listing.title} i ${listing.city}`,
     description,
     alternates: { canonical: url },
-    robots: live ? undefined : { index: false },
+    robots: live && !listing.taken ? undefined : { index: false },
     openGraph: { type: "website", locale: "sv_SE", siteName: "Fixli", title: listing.title, description, url, images: [image] },
     twitter: { card: "summary_large_image" },
   };
@@ -47,7 +66,11 @@ export async function listingMetadata(params: ListingParams): Promise<Metadata> 
 
 export async function ListingPage({ params, base }: { params: ListingParams; base: "uppdrag" | "erbjuds" }) {
   const listing = await load(params);
-  if (!listing) notFound();
+  if (!listing) {
+    const taken = await loadTaken(params);
+    if (!taken) notFound();
+    return <TakenPage {...taken} />;
+  }
   const [categories, user, route] = await Promise.all([getCategories(), getUser(), params]);
   const path = listingHref(listing, categories);
   if (path !== `/${base}/${route.kategori}/${route.ort}/${route.annons}`) permanentRedirect(path);
@@ -122,6 +145,10 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
         </p>
       )}
 
+      {live && listing.taken && (
+        <p role="status" className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-4"><OngoingBadge /> {listing.is_owner || listing.my_interest === "accepted" ? "Bara ni som är med ser innehållet. När alla har markerat det som klart försvinner det." : "Någon är vald, så innehållet är dolt för andra."}</p>
+      )}
+
       <div className="mt-4 grid items-start gap-8 lg:grid-cols-[1fr_23rem] lg:gap-12">
         <article className="min-w-0">
           {photos.length ? <Gallery images={photos} title={listing.title} /> : (
@@ -176,19 +203,19 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
           </div>
           {listing.is_owner ? (
             <div className="space-y-3">
-              <p className="text-muted">Det här är din annons{listing.expires_at && `. Den ligger uppe till ${formatDate(listing.expires_at)}`}.</p>
-              <Link href={`/skapa?id=${listing.id}`} className="btn w-full"><Pencil size={18} aria-hidden /> Redigera</Link>
+              <p className="text-muted">Det här är din annons{!listing.taken && listing.expires_at && `. Den ligger uppe till ${formatDate(listing.expires_at)}`}.</p>
+              {!listing.taken && <Link href={`/skapa?id=${listing.id}`} className="btn w-full"><Pencil size={18} aria-hidden /> Redigera</Link>}
               <Link href={`/mina-annonser/${listing.id}`} className="btn-quiet w-full">Se vilka som svarat</Link>
             </div>
           ) : (
             <>
-            {user && listing.owner && live && (
+            {user && listing.owner && live && (!listing.taken || listing.my_interest === "accepted") && (
               <ListingReply id={listing.id} kind={listing.kind} name={listing.owner.display_name} priceType={listing.price_type} price={listing.price_amount} myInterest={listing.my_interest} />
             )}
             <ContactBox id={listing.id} name={listing.owner?.display_name ?? "annonsören"} available={listing.channels} signedIn={Boolean(user)} path={path} />
             </>
           )}
-          <div className="mt-3 space-y-3">{!listing.is_owner && <SaveButton id={listing.id} label />}<ShareButton title={listing.title} /></div>
+          <div className="mt-3 space-y-3">{!listing.is_owner && <SaveButton id={listing.id} label />}{!listing.taken && <ShareButton title={listing.title} />}</div>
           {!listing.is_owner && (
             <div className="mt-3 text-center">
               {user ? <ReportButton type="listing" target={listing.id} className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted hover:text-ink hover:underline" />

@@ -2,7 +2,7 @@ import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import type { ConversationDetail, ConversationSummary, Interest, ListingSummary, Profile, ProfileImage } from "./shared";
+import type { ConversationDetail, ConversationSummary, Interest, ListingSummary, Ongoing, Profile, ProfileImage } from "./shared";
 import { createClient, getUser } from "./supabase";
 
 async function read<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -30,6 +30,7 @@ export async function requireUser(path: string, { complete = true } = {}) {
 export const getConversations = cache(() => read<ConversationSummary[]>("my_conversations"));
 export const getConversation = (id: string) => (isId(id) ? read<ConversationDetail | null>("get_conversation", { p_id: id }) : null);
 export const getMyInterests = () => read<Interest[]>("my_interests");
+export const getMyOngoing = () => read<Interest[]>("my_ongoing");
 export const getInterest = (id: string) => (isId(id) ? read<Interest | null>("get_interest", { p_interest: id }) : null);
 export const getInterestCounts = () => read<Record<string, number>>("my_interest_counts");
 export const getProfile = cache(async (id: string) => (isId(id) ? read<Profile | null>("get_profile", { p_id: id }) : null));
@@ -59,7 +60,7 @@ export type Decision = {
   appeal: string | null; appeal_answer: string | null; appeal_granted: boolean | null;
 };
 export const getDecisions = cache(() => read<Decision[]>("my_decisions"));
-export const getFavorites = () => read<{ listings: ListingSummary[]; ended: string[] }>("my_favorites");
+export const getFavorites = () => read<{ listings: ListingSummary[]; ongoing: Ongoing[]; ended: string[] }>("my_favorites");
 export const getProfileListings = (id: string) => read<ListingSummary[]>("profile_listings", { p_id: id });
 
 export async function getOwnImages(user: string): Promise<ProfileImage[]> {

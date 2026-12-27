@@ -74,6 +74,9 @@ export async function markRead(conversation: string) {
 export async function answerInterest(id: string, accept: boolean): Promise<ActionResult<{ conversation_id: string | null }>> {
   return isId(id) ? call("answer_interest", { p_interest: id, p_accept: accept }) : invalid(explain("not_found"));
 }
+export async function releaseInterest(id: string): Promise<ActionResult> {
+  return isId(id) ? call("release_interest", { p_interest: id }) : invalid(explain("not_found"));
+}
 export async function withdrawInterest(id: string): Promise<ActionResult> {
   return isId(id) ? call("withdraw_interest", { p_interest: id }) : invalid(explain("not_found"));
 }

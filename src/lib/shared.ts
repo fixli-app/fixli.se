@@ -226,7 +226,9 @@ export function suggestCategories(title: string, categories: Category[]): Catego
 }
 
 export type Person = { id: string; display_name: string; avatar: string | null; city: string | null; created_at: string; rating: number | null; reviews: number };
-export type ListingRef = Pick<ListingSummary, "id" | "short_id" | "slug" | "kind" | "title" | "category_id" | "city" | "city_slug" | "price_type" | "price_amount"> & { status: string };
+export type ListingRef = Pick<ListingSummary, "id" | "short_id" | "slug" | "kind" | "title" | "category_id" | "city" | "city_slug" | "price_type" | "price_amount"> & { status: string; taken?: boolean };
+// Ett uppdrag där någon redan är vald. Innehållet finns bara med för de två det gäller.
+export type Ongoing = { key: string; category_id: number; city: string | null; lat: number; lng: number; listing: ListingSummary | null };
 export type Interest = {
   id: string;
   message: string;

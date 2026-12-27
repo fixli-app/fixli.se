@@ -111,11 +111,12 @@ describe("tidsförslag", () => {
 
 describe("spara och fråga igen", () => {
   it("skiljer på aktiva och avslutade sparade annonser", async () => {
+    const open = await publish(owner, "Hjälp att bära en byrå");
     const other = await publish(owner, "Hjälp att bära ett piano");
-    for (const id of [listing, other]) await db.as(outsider, "insert into public.favorites (user_id, listing_id) values ($1, $2)", [outsider, id]);
+    for (const id of [open, other]) await db.as(outsider, "insert into public.favorites (user_id, listing_id) values ($1, $2)", [outsider, id]);
     await db.as(owner, "select public.set_listing_status($1, 'complete')", [other]);
     const saved = await value(db.as(outsider, "select public.my_favorites()"));
-    expect(saved.listings.map((l: Row) => l.id)).toEqual([listing]);
+    expect(saved.listings.map((l: Row) => l.id)).toEqual([open]);
     expect(saved.ended).toEqual([other]);
     expect(await value(db.anon("select jsonb_array_length(public.profile_listings($1))", [owner]))).toBe(1);
   });
@@ -132,9 +133,10 @@ describe("spara och fråga igen", () => {
   it("räknar svarstid först efter tre konversationer, och obesvarade drar upp den", async () => {
     const minutes = () => value(db.anon("select public.get_profile($1) -> 'reply_minutes'", [owner]));
     expect(await minutes()).toBeNull();
+    const open = await publish(owner, "Hjälp att bära ett skåp");
     for (const [i, name] of ["Frida", "Gustav", "Hedda"].entries()) {
       const user = await db.user(name);
-      const { conversation_id: id } = await value(db.as(user, "select public.start_conversation($1, 'Hej, är den kvar?')", [listing]));
+      const { conversation_id: id } = await value(db.as(user, "select public.start_conversation($1, 'Hej, är den kvar?')", [open]));
       await db.admin("update public.messages set created_at = now() - interval '10 hours' where conversation_id = $1", [id]);
       if (i === 2) continue;
       await db.as(owner, "select public.send_message($1, 'Ja, det är den')", [id]);

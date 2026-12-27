@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { Marker, type Map as MapLibre } from "maplibre-gl";
 import Supercluster from "supercluster";
 import { CategoryIcon } from "@/components/category-icon";
-import { KINDS, mainCategory, priceLabel, type Category, type Filters, type ListingSummary } from "@/lib/shared";
+import { KINDS, mainCategory, priceLabel, type Category, type Filters, type ListingSummary, type Ongoing } from "@/lib/shared";
 import { circleBounds, createMap, drawCircle, SWEDEN } from "./map";
 
 type Box = NonNullable<Filters["omrade"]>;
@@ -25,9 +25,10 @@ function MapMarker({ map, lng, lat, zIndex, children }: { map: MapLibre; lng: nu
 }
 
 export default function ResultsMap({
-  listings, categories, filters, activeId, onSelect, onHover, onArea, bottomPadding = 0, embedded = false,
+  listings, ongoing = [], categories, filters, activeId, onSelect, onHover, onArea, bottomPadding = 0, embedded = false,
 }: {
   listings: ListingSummary[];
+  ongoing?: Ongoing[];
   categories: Category[];
   filters: Filters;
   activeId: string | null;
@@ -123,6 +124,12 @@ export default function ResultsMap({
           Kartan kan inte visas i den här webbläsaren. Alla annonser finns i listan.
         </p>
       )}
+      {/* Pågående uppdrag är bara lugna prickar, så att de lediga syns tydligast. */}
+      {map && ongoing.map((item) => (
+        <MapMarker key={item.key} map={map} lng={item.lng} lat={item.lat} zIndex={0}>
+          <span title="Pågående" className="pointer-events-none block size-3.5 rounded-full border-2 border-surface bg-muted opacity-60 shadow-sm" />
+        </MapMarker>
+      ))}
       {map && features.map((feature) => {
         const [fLng, fLat] = feature.geometry.coordinates as [number, number];
         if ("cluster" in feature.properties) {

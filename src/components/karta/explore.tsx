@@ -7,8 +7,9 @@ import { useCallback, useRef, useState, useTransition } from "react";
 import { BellPlus, LoaderCircle, Plus, RotateCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { InviteButton } from "@/components/invite-button";
 import { ListingCard } from "@/components/listing-card";
+import { OngoingList } from "@/components/ongoing";
 import { PlaceInput } from "@/components/place-input";
-import { PRICE_TYPES, searchHref, TIMINGS, type Category, type Filters, type ListingSummary, type Place } from "@/lib/shared";
+import { PRICE_TYPES, searchHref, TIMINGS, type Category, type Filters, type ListingSummary, type Ongoing, type Place } from "@/lib/shared";
 import { FilterDialog } from "./filter-dialog";
 
 const ResultsMap = dynamic(() => import("./results-map"), {
@@ -19,11 +20,12 @@ const ResultsMap = dynamic(() => import("./results-map"), {
 type Snap = "peek" | "half" | "full";
 const SHEET: Record<Snap, string> = { peek: "calc(100% - 5.25rem)", half: "52%", full: "0%" };
 
-export function Explore({ filters, categories, listings, total, placeMissing }: {
+export function Explore({ filters, categories, listings, total, ongoing, placeMissing }: {
   filters: Filters;
   categories: Category[];
   listings: ListingSummary[];
   total: number;
+  ongoing: Ongoing[];
   placeMissing: boolean;
 }) {
   const router = useRouter();
@@ -175,7 +177,7 @@ export function Explore({ filters, categories, listings, total, placeMissing }: 
             </button>
             <div className="flex min-h-11 items-center justify-between gap-3">
               <h1 className="flex items-center gap-2 text-lg font-bold" aria-live="polite">
-                {total === 1 ? "1 annons" : `${total.toLocaleString("sv-SE")} annonser`}
+                {total === 1 ? "1 annons" : `${total.toLocaleString("sv-SE")} annonser`}{ongoing.length > 0 && <span className="text-sm font-semibold text-muted">+ {ongoing.length} pågående</span>}
                 {pending && <LoaderCircle size={18} aria-label="Söker" className="animate-spin text-primary" />}
               </h1>
               <Link href={searchHref(filters).replace("/sok", "/bevakningar/ny")} data-fast className="ml-auto flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"><BellPlus size={18} aria-hidden /> Bevaka</Link>
@@ -241,12 +243,14 @@ export function Explore({ filters, categories, listings, total, placeMissing }: 
                 </div>
               </div>
             )}
+            <OngoingList items={ongoing} categories={categories} />
           </div>
         </section>
 
         <div className="max-lg:absolute max-lg:inset-0 lg:relative">
           <ResultsMap
             listings={listings}
+            ongoing={ongoing}
             categories={categories}
             filters={filters}
             activeId={hovered ?? selected}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import { OngoingBadge } from "@/components/listing-card";
 import { PersonLine } from "@/components/person";
 import { InterestActions } from "@/components/social";
 import { ageLabel, priceLabel, type ListingRef } from "@/lib/shared";
@@ -17,18 +18,20 @@ export default async function RepliesPage({ params }: { params: Promise<{ id: st
   const interests = await getListingInterests(id);
   if (!interests) notFound();
   const supabase = await createClient();
-  const { data } = await supabase.from("listings").select("id,title,city,price_type,price_amount,status").eq("id", id).single();
-  const listing = data as Pick<ListingRef, "id" | "title" | "city" | "price_type" | "price_amount" | "status">;
+  const { data } = await supabase.from("listings").select("id,kind,title,city,price_type,price_amount,status,taken_at").eq("id", id).single();
+  const listing = data as Pick<ListingRef, "id" | "kind" | "title" | "city" | "price_type" | "price_amount" | "status"> & { taken_at: string | null };
+  const taken = listing.status === "published" && Boolean(listing.taken_at);
   const waiting = interests.filter((i) => i.status === "sent").length;
   return (
     <div className="wrap pt-6 lg:pt-10">
       <Link href="/mina-annonser" className="link inline-flex min-h-11 items-center gap-2"><ArrowLeft size={18} aria-hidden /> Mina annonser</Link>
       <h1 className="mt-3 text-3xl font-extrabold sm:text-4xl">{listing.title}</h1>
       <p className="mb-5 mt-2 text-lg text-muted">{priceLabel(listing)}, {listing.city}</p>
-      <StatusActions id={listing.id} status={listing.status} />
+      {taken ? <p className="flex flex-wrap items-center gap-3"><OngoingBadge /> Andra ser bara att uppdraget pågår. Det försvinner när alla har markerat det som klart.</p> : <StatusActions id={listing.id} status={listing.status} />}
       <h2 className="mt-10 text-2xl font-bold">
         {interests.length ? `${interests.length} har svarat` : "Inga svar än"}{waiting > 0 && interests.length !== waiting && `, ${waiting} väntar på besked`}
       </h2>
+      {!taken && waiting > 0 && listing.kind === "seek" && <p className="mt-1 text-muted">När du väljer någon döljs uppdraget för andra tills det är klart.</p>}
       {interests.length ? (
         <ul className="mt-5 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
           {interests.map((interest) => (

@@ -14,11 +14,11 @@ export default async function AdminListings({ searchParams }: PageProps<"/admin/
   const { status } = await searchParams;
   const chosen = typeof status === "string" && names[status] ? status : "";
   const supabase = await createClient();
-  let query = supabase.from("listings").select("id,short_id,slug,kind,title,category_id,city,city_slug,price_type,price_amount,status,review_state,created_at,owner_id");
+  let query = supabase.from("listings").select("id,short_id,slug,kind,title,category_id,city,city_slug,price_type,price_amount,status,review_state,created_at,owner_id,taken_at");
   if (chosen) query = query.eq("status", chosen);
   const { data, error } = await query.order("created_at", { ascending: false }).limit(100);
   if (error) throw new Error(error.message);
-  const rows = data as (ListingRef & { review_state: string; created_at: string; owner_id: string | null })[];
+  const rows = data as (ListingRef & { review_state: string; created_at: string; owner_id: string | null; taken_at: string | null })[];
   const categories = await getCategories();
   return (
     <>
@@ -35,7 +35,7 @@ export default async function AdminListings({ searchParams }: PageProps<"/admin/
                 {l.status === "published" && l.review_state === "clear" ? <Link href={listingHref(l, categories)} className="hover:text-primary hover:underline">{l.title}</Link> : l.title || "Utan rubrik"}
               </p>
               <p className="flex flex-wrap gap-x-3 text-sm text-muted">
-                <span>{names[l.status]}{l.review_state === "pending" && ", granskas"}</span><span>{KINDS[l.kind]}</span><span>{l.city ?? "Ingen ort"}</span><span>{ageLabel(l.created_at)}</span>
+                <span>{names[l.status]}{l.review_state === "pending" && ", granskas"}{l.status === "published" && l.taken_at && ", pågår"}</span><span>{KINDS[l.kind]}</span><span>{l.city ?? "Ingen ort"}</span><span>{ageLabel(l.created_at)}</span>
                 {l.owner_id && <Link href={`/profil/${l.owner_id}`} className="underline">Profil</Link>}
               </p>
             </div>

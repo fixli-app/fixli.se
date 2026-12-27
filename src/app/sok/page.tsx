@@ -1,7 +1,7 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Explore } from "@/components/karta/explore";
 import { findPlaces } from "@/lib/geo";
-import { getCategories, searchListings } from "@/lib/listings";
+import { getCategories, getOngoing, searchListings } from "@/lib/listings";
 import { parseFilters } from "@/lib/shared";
 
 export const metadata: Metadata = {
@@ -19,6 +19,6 @@ export default async function SearchPage({ searchParams }: PageProps<"/sok">) {
     else placeMissing = true;
   }
   const categories = await getCategories();
-  const { listings, total } = await searchListings(filters, categories);
-  return <Explore filters={filters} categories={categories} listings={listings} total={total} placeMissing={placeMissing} />;
+  const [{ listings, total }, ongoing] = await Promise.all([searchListings(filters, categories), getOngoing(filters, categories)]);
+  return <Explore filters={filters} categories={categories} listings={listings} total={total} ongoing={ongoing} placeMissing={placeMissing} />;
 }

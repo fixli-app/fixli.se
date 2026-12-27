@@ -1,4 +1,4 @@
-import type { Browser, Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
 
 export const PASSWORD = "demo-losenord";
 
@@ -43,3 +43,15 @@ export async function staff(browser: Browser, email = "admin@fixli.se") {
 export const admin = (browser: Browser) => staff(browser);
 
 export const next = (page: Page) => page.getByRole("button", { name: "Fortsätt" }).click();
+
+export async function publish(page: Page, title: string) {
+  await page.goto(`/skapa?text=${encodeURIComponent(`${title} i Örebro på lördag, 400 kr. Ring 070-174 06 99`)}`);
+  await expect(page.getByText(/1 sak kvar/)).toBeVisible({ timeout: 15_000 });
+  if (await page.getByRole("heading", { name: "Var är det?" }).isVisible()) await next(page);
+  await page.getByRole("checkbox", { name: "Telefon" }).check();
+  await next(page);
+  await page.getByRole("button", { name: "Publicera" }).click();
+  await page.getByRole("link", { name: "Visa annonsen" }).click();
+  await page.waitForURL("**/uppdrag/**");
+  return page.url();
+}

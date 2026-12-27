@@ -286,7 +286,6 @@ for (const [helper, title, theirs, mine] of [
   for (const user of [me, helper]) await call(user, `public.confirm_done('${interest}')`);
   await call(helper, `public.write_review('${interest}', 5, ${literal(theirs)})`);
   await call(me, `public.write_review('${interest}', 5, ${literal(mine)})`);
-  await call(me, `public.set_listing_status('${id}', 'complete')`);
 }
 
 // Profiler med ledig tid, kunskaper och bilder på tidigare jobb.
