@@ -18,6 +18,7 @@ export const metadata: Metadata = {
   title: { default: "Fixli: hjälp med vardagen, nära dig", template: "%s | Fixli" },
   openGraph: { siteName: "Fixli", locale: "sv_SE", type: "website", images: [{ url: "/bilder/delning.jpg", width: 1200, height: 630 }] },
   appleWebApp: { capable: true, title: "Fixli" },
+  verification: { google: "xItNpsRn9lhgCjFkT-92AVyRNFsS-EmOWqFDItmVbCk" },
   description: "Hitta någon i närheten som kan hjälpa till med flytt, trädgård, teknik, djur och annat i vardagen.",
 };
 
