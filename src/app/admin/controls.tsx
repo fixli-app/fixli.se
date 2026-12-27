@@ -6,13 +6,13 @@ import { useState, useTransition } from "react";
 import { Ban, Check, LoaderCircle, Lock, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import type { ActionResult, Category } from "@/lib/shared";
 import {
-  addTerm, answerAppeal, closeReport, moderate, saveCategory, setFlag, setModerator, setSetting, setTerm, testText, type Decision,
+  addTerm, answerAppeal, closeReport, moderate, saveCategory, sendTestMail, setFlag, setModerator, setSetting, setTerm, testText, type Decision,
 } from "./actions";
 
 const tabs = [
   ["/admin", "Översikt"], ["/admin/ko", "Granskning"], ["/admin/arenden", "Ärenden"], ["/admin/annonser", "Annonser"], ["/admin/anvandare", "Användare"],
 ] as const;
-const adminTabs = [["/admin/logg", "Logg"], ["/admin/kategorier", "Kategorier"], ["/admin/ord", "Förbjudna ord"], ["/admin/installningar", "Inställningar"]] as const;
+const adminTabs = [["/admin/logg", "Logg"], ["/admin/kategorier", "Kategorier"], ["/admin/ord", "Förbjudna ord"], ["/admin/mejl", "Mejl"], ["/admin/installningar", "Inställningar"]] as const;
 
 export function AdminTabs({ waiting, admin }: { waiting: number; admin: boolean }) {
   const path = usePathname();
@@ -111,6 +111,22 @@ export function Decide({ choices, locked }: { choices: Choice[]; locked?: string
           );
         })}
       </div>
+      <Problem>{error}</Problem>
+    </div>
+  );
+}
+
+export function TestMail() {
+  const [sent, setSent] = useState("");
+  const { pending, error, run } = useRun();
+  return (
+    <div className="mt-4">
+      <button type="button" className="btn-quiet" disabled={pending} onClick={() => run(async () => {
+        const result = await sendTestMail();
+        setSent(result.ok ? result.to : "");
+        return result;
+      })}>{pending && <LoaderCircle size={18} aria-hidden className="animate-spin" />} Skicka provmejl till mig</button>
+      <p role="status" className="mt-2 font-semibold text-primary empty:hidden">{sent && `Skickat till ${sent}. Titta även i skräpposten.`}</p>
       <Problem>{error}</Problem>
     </div>
   );

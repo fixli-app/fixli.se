@@ -2,11 +2,11 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { mailReady, sendMail } from "@/lib/email";
 import { explain, failure } from "@/lib/errors";
+import { withinLimit } from "@/lib/limit";
 import { listingSchema, type ListingPayload } from "@/lib/listing-schema";
 import type { ActionResult } from "@/lib/shared";
 import { createServiceClient } from "@/lib/supabase";
@@ -15,12 +15,6 @@ const no = (error: string, field?: string) => ({ ok: false, error, field }) as c
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const newToken = () => randomBytes(32).toString("base64url");
 const demo = Boolean(process.env.NEXT_PUBLIC_DEMO);
-
-async function withinLimit(name: string, max: number) {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "okänd";
-  const { data } = await createServiceClient().rpc("take_limit", { p_key: `${name}:${hash(ip + process.env.CRON_SECRET).slice(0, 24)}`, p_max: max, p_minutes: 60 });
-  return data === true;
-}
 
 export async function guestPublish(payload: ListingPayload, email: string, trap: string): Promise<ActionResult<{ demoLink?: string }>> {
   if (trap) return { ok: true };
@@ -36,13 +30,12 @@ export async function guestPublish(payload: ListingPayload, email: string, trap:
   if (error) return failure(error);
   if (!data.ok) return no(explain(data.error), data.field);
   const link = `/bekrafta/${token}`;
-  if (demo) return { ok: true, demoLink: link };
   try {
-    await sendMail({ to: address.data, subject: "Bekräfta din annons på Fixli", heading: "Ett klick kvar", blocks: [{ title: parsed.data.title, body: "Bekräfta din e-post så publiceras annonsen. Länken gäller i två dygn.", link, label: "Bekräfta och publicera" }] });
+    await sendMail({ kind: "gast", to: address.data, subject: "Bekräfta din annons på Fixli", heading: "Ett klick kvar", blocks: [{ title: parsed.data.title, body: "Bekräfta din e-post så publiceras annonsen. Länken gäller i två dygn.", link, label: "Bekräfta och publicera" }] });
   } catch {
     return no("Mejlet gick inte att skicka. Försök igen om en stund.");
   }
-  return { ok: true };
+  return { ok: true, demoLink: demo ? link : undefined };
 }
 
 export async function guestConfirm(token: string): Promise<ActionResult> {
@@ -52,7 +45,7 @@ export async function guestConfirm(token: string): Promise<ActionResult> {
   if (error) return error.message === "invalid_token" ? no("Länken har redan använts eller gått ut.") : failure(error);
   const { data: info } = await service.from("listing_private").select("guest_email").eq("listing_id", data.id).single();
   if (mailReady && info?.guest_email) {
-    await sendMail({ to: info.guest_email, subject: "Din annons på Fixli är publicerad", heading: "Annonsen är publicerad", blocks: [{ title: "Spara det här mejlet", body: "Med länken kan du ändra, pausa, förlänga och avsluta annonsen. Dela den inte med någon.", link: `/hantera/${manage}`, label: "Hantera annonsen" }] }).catch(() => undefined);
+    await sendMail({ kind: "gast", to: info.guest_email, subject: "Din annons på Fixli är publicerad", heading: "Annonsen är publicerad", blocks: [{ title: "Spara det här mejlet", body: "Med länken kan du ändra, pausa, förlänga och avsluta annonsen. Dela den inte med någon.", link: `/hantera/${manage}`, label: "Hantera annonsen" }] }).catch(() => undefined);
   }
   revalidatePath("/", "layout");
   redirect(`/hantera/${manage}?ny=1`);

@@ -8,7 +8,7 @@ export type ImageTable = "listing_images" | "profile_images";
 export async function processImage(input: Buffer, square = false) {
   const image = sharp(input, { limitInputPixels: 60_000_000, failOn: "error" }).rotate();
   const large = await image.clone().resize(1600, 1600, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer({ resolveWithObject: true });
-  const small = await image.clone().resize(square ? 360 : 560, square ? 360 : 420, { fit: "cover", position: square ? "attention" : "centre" }).webp({ quality: 78 }).toBuffer();
+  const small = await image.clone().resize(square ? 320 : 440, square ? 320 : 330, { fit: "cover", position: square ? "attention" : "centre" }).webp({ quality: 74 }).toBuffer();
   return { large: large.data, small, width: large.info.width, height: large.info.height };
 }
 
@@ -32,22 +32,28 @@ export async function removeFiles(bases: string[]) {
   await Promise.all(["uploads", "media"].map((bucket) => service.storage.from(bucket).remove(names)));
 }
 
-// Flyttar en godkänd bild från den privata lagringen till den publika.
-export async function publishImage(id: string, base: string, table: ImageTable = "listing_images") {
+async function moveFiles(base: string, from: "uploads" | "media", to: "uploads" | "media") {
   const service = createServiceClient();
   for (const name of imageFiles(base)) {
-    const { data, error } = await service.storage.from("uploads").download(name);
-    if (error) throw new Error(`Bild ${name}: ${error.message}`);
-    const saved = await service.storage.from("media").upload(name, Buffer.from(await data.arrayBuffer()), {
-      contentType: "image/webp", cacheControl: "31536000", upsert: true,
-    });
+    const { data, error } = await service.storage.from(from).download(name);
+    if (error) {
+      // Redan flyttad vid ett tidigare försök.
+      if (!(await service.storage.from(to).download(name)).error) continue;
+      throw new Error(`Bild ${name}: ${error.message}`);
+    }
+    const saved = await service.storage.from(to).upload(name, Buffer.from(await data.arrayBuffer()), { contentType: "image/webp", cacheControl: "31536000", upsert: true });
     if (saved.error) throw new Error(`Bild ${name}: ${saved.error.message}`);
   }
-  const { error } = await service.from(table).update({ media_path: base, review_state: "clear" }).eq("id", id);
+  await service.storage.from(from).remove([...imageFiles(base)]);
+}
+
+// Flyttar en godkänd bild från den privata lagringen till den publika. Bara en kopia sparas, för att utrymmet ska räcka.
+export async function publishImage(id: string, base: string, table: ImageTable = "listing_images") {
+  await moveFiles(base, "uploads", "media");
+  const { error } = await createServiceClient().from(table).update({ media_path: base, review_state: "clear" }).eq("id", id);
   if (error) throw new Error(`Bild ${id}: ${error.message}`);
   if (table === "profile_images") await removeOldAvatars(id);
 }
-
 // En person har en profilbild. Den förra tas bort först när den nya är godkänd.
 async function removeOldAvatars(id: string) {
   const service = createServiceClient();
@@ -59,8 +65,8 @@ async function removeOldAvatars(id: string) {
   await removeFiles(old.map((image) => image.upload_path));
 }
 
+// Bilden göms men finns kvar privat, så att ett överklagande kan prövas.
 export async function unpublishImage(id: string, base: string, table: ImageTable = "listing_images") {
-  const service = createServiceClient();
-  await service.storage.from("media").remove([...imageFiles(base)]);
-  await service.from(table).update({ media_path: null }).eq("id", id);
+  await createServiceClient().from(table).update({ media_path: null }).eq("id", id);
+  await moveFiles(base, "media", "uploads");
 }

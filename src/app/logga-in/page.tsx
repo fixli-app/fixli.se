@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: PageProps<"/logga-in">) {
       <p className="mb-8 mt-2 text-muted">Ny här? <Link href="/skapa-konto" className="link">Skapa konto</Link></p>
       {fel === "lank" && (
         <p role="alert" className="mb-6 rounded-xl bg-seek-tint p-4">
-          Länken gick inte att använda här. Den kan vara gammal eller öppnad i en annan webbläsare. Prova att logga in.
+          Länken fungerar inte längre. Den kan vara för gammal eller redan använd. Prova att logga in.
         </p>
       )}
       {(fel === "avbrutet" || fel === "tjanst") && (

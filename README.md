@@ -47,6 +47,16 @@ Migrationerna ligger i `supabase/migrations`. Filnamnen motsvarar versionerna i 
 2. Lägg in värdena från `.env.example` som miljövariabler i Vercel. `NEXT_PUBLIC_SITE_URL` ska vara `https://fixli.se`.
 3. Peka domänen mot Vercel. Välj `fixli.se` som huvuddomän och låt `www` skicka vidare.
 4. I Supabase, under Authentication och URL Configuration: sätt Site URL till `https://fixli.se` och lägg till `https://fixli.se/**`.
-5. I Supabase, under Authentication och SMTP: koppla in en mejltjänst, annars når bekräftelsemejlen inte vanliga användare.
+5. Koppla mejlen, se nedan.
 
-Mejl och notiser skickas av `/api/utskick`. Schemat i `vercel.json` är en gång per dygn, eftersom gratisplanen inte tillåter mer. Med Vercel Pro kan det ändras till `*/5 * * * *`.
+### Mejl
+
+Allt går via Resend. Appen skickar själv, så ingen SMTP-inställning behövs.
+
+1. Verifiera `fixli.se` i Resend och lägg `RESEND_API_KEY` i Vercel.
+2. I Supabase, under Authentication och Hooks: lägg till Send Email av typen HTTPS med adressen `https://fixli.se/api/auth-mejl`. Lägg nyckeln i Vercel som `SEND_EMAIL_HOOK_SECRET`, publicera om och slå sedan på kopplingen.
+3. Öppna `/admin/mejl` och skicka ett provmejl.
+
+Notiser köas i databasen. `private.dispatch_mail` körs varje minut av pg_cron och anropar `/api/utskick` när något väntar. Ingen schemalagd funktion i Vercel behövs. Gränserna `mail_per_day` och `mail_per_month` håller utskicken inom gratisplanen. Schemat i `vercel.json` läser bara från databasen en gång per dygn, så att Supabase inte pausar projektet.
+
+I demot går alla mejl att läsa på http://127.0.0.1:54321/mejl.

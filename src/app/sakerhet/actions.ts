@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { removeFiles } from "@/lib/images";
+import { withinLimit } from "@/lib/limit";
 import { safePath } from "@/lib/paths";
 import type { ActionResult } from "@/lib/shared";
 import { createClient, createServiceClient, getUser } from "@/lib/supabase";
@@ -73,6 +74,7 @@ export async function signOutEverywhere() {
 
 export async function requestReset(email: string): Promise<ActionResult> {
   if (!z.email().safeParse(email.trim()).success) return no("Skriv en giltig e-postadress.");
+  if (!(await withinLimit("losenord", 5))) return no("Du har bett om flera länkar på kort tid. Vänta en stund.");
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/nytt-losenord` });
   if (error?.code === "over_email_send_rate_limit") return no("För många mejl har skickats just nu. Försök igen om en stund.");

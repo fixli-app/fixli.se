@@ -102,7 +102,7 @@ export function ResetForm() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const { pending, error, setError, run } = useForm();
-  if (sent) return <p role="status" className="rounded-2xl bg-tint p-6">Om {email} har ett konto har vi skickat en länk dit. Öppna den i den här webbläsaren.</p>;
+  if (sent) return <p role="status" className="rounded-2xl bg-tint p-6">Om {email} har ett konto har vi skickat en länk dit. Titta även i skräpposten.</p>;
   return (
     <form className="space-y-5" onSubmit={(event) => {
       event.preventDefault();

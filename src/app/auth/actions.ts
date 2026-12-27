@@ -2,10 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { withinLimit } from "@/lib/limit";
 import { safePath } from "@/lib/paths";
+import { afterSignIn } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase";
 
-export type FormState = { error?: string; sentTo?: string; name?: string; email?: string };
+export type FormState = { error?: string; sentTo?: string; name?: string; email?: string; unconfirmed?: boolean };
 
 const email = z.email("Skriv en giltig e-postadress.").max(254);
 const signupSchema = z.object({
@@ -22,6 +24,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const parsed = signupSchema.safeParse({ ...values, password: text(form, "password"), age: text(form, "age") });
   if (!parsed.success) return { ...values, error: parsed.error.issues[0]?.message };
 
+  if (!(await withinLimit("konto", 10))) return { ...values, error: "Många konton har skapats härifrån på kort tid. Försök igen om en stund." };
   const supabase = await createClient();
   const { data: blocked } = await supabase.rpc("precheck_content", { p_fields: { name: parsed.data.name } });
   if (blocked?.length) return { ...values, error: "Namnet bryter mot våra regler. Välj ett annat." };
@@ -55,6 +58,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   if (error) {
     return {
       email: address,
+      unconfirmed: error.code === "email_not_confirmed",
       error:
         error.code === "email_not_confirmed"
           ? "Bekräfta din e-post först. Länken finns i mejlet från oss."
@@ -82,6 +86,22 @@ export async function finishAccount(_: FormState, form: FormData): Promise<FormS
   await supabase.auth.updateUser({ data: { display_name: parsed.data.name, age_confirmed: "true" } });
   await supabase.rpc("claim_guest_listings");
   redirect(safePath(text(form, "till"), "/valkommen"));
+}
+
+// Länken i mejlet. Fungerar i vilken webbläsare som helst, även om kontot skapades i en annan.
+export async function confirmLink(form: FormData) {
+  const type = text(form, "typ") === "recovery" ? "recovery" : "email";
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ type, token_hash: text(form, "kod") });
+  if (error) redirect("/logga-in?fel=lank");
+  redirect(await afterSignIn(supabase, safePath(text(form, "next"), ""), type === "recovery" ? "/nytt-losenord" : "/valkommen"));
+}
+
+export async function resendConfirmation(address: string): Promise<{ message: string }> {
+  if (!email.safeParse(address).success || !(await withinLimit("bekrafta", 5))) return { message: "Vänta en stund och försök igen." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback?next=/valkommen` } });
+  return { message: error?.status === 429 ? "Vi har nyss skickat ett mejl. Vänta en minut och försök igen." : "Skickat. Titta även i skräpposten." };
 }
 
 export async function signOut() {

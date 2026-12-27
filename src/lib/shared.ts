@@ -261,7 +261,7 @@ export const personName = (person: Person | null) => person?.display_name ?? "Bo
 export type Watch = {
   id: string; name: string; kind: Kind | null; category_ids: number[]; keywords: string[]; max_price: number | null;
   lat: number | null; lng: number | null; radius_m: number | null; area: { type: "Polygon"; coordinates: [number, number][][] } | null;
-  cadence: "instant" | "daily" | "weekly"; via_email: boolean; via_push: boolean; urgent_only: boolean; active: boolean;
+  cadence: "instant" | "daily" | "weekly"; via_email: boolean; urgent_only: boolean; active: boolean;
 };
 export const DAYS = { mon: "Måndag", tue: "Tisdag", wed: "Onsdag", thu: "Torsdag", fri: "Fredag", sat: "Lördag", sun: "Söndag" } as const;
 export const PARTS = { morning: "Förmiddag", afternoon: "Eftermiddag", evening: "Kväll" } as const;

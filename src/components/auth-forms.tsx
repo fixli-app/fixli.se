@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
-import { signIn, signUp } from "@/app/auth/actions";
+import { useActionState, useState, useTransition } from "react";
+import { resendConfirmation, signIn, signUp } from "@/app/auth/actions";
 
 export function Field({ label, hint, ...props }: { label: string; hint?: string } & React.ComponentProps<"input">) {
   const hintId = hint && `${props.name}-hint`;
@@ -27,13 +27,25 @@ export function ErrorText({ children }: { children?: string }) {
   return <p role="alert" className="font-semibold text-danger empty:hidden">{children}</p>;
 }
 
+function ResendButton({ email }: { email: string }) {
+  const [message, setMessage] = useState("");
+  const [pending, startTransition] = useTransition();
+  return (
+    <p className="mt-3">
+      <button type="button" className="link min-h-11" disabled={pending} onClick={() => startTransition(async () => setMessage((await resendConfirmation(email)).message))}>Skicka mejlet igen</button>
+      <span role="status" className="block text-sm empty:hidden">{message}</span>
+    </p>
+  );
+}
+
 export function SignUpForm({ till }: { till?: string }) {
   const [state, action, pending] = useActionState(signUp, {});
   if (state.sentTo) {
     return (
       <div role="status" className="rounded-2xl bg-tint p-6">
         <h2 className="text-xl font-bold">Kolla din e-post</h2>
-        <p className="mt-2">Om {state.sentTo} går att registrera har vi skickat en länk dit. Klicka på den för att bekräfta kontot.</p>
+        <p className="mt-2">Om {state.sentTo} går att registrera har vi skickat en länk dit. Klicka på den för att bekräfta kontot. Hittar du den inte, titta i skräpposten.</p>
+        <ResendButton email={state.sentTo} />
       </div>
     );
   }
@@ -58,6 +70,7 @@ export function SignInForm({ till }: { till?: string }) {
       <Field label="E-post" name="email" type="email" defaultValue={state.email} autoComplete="email" />
       <Field label="Lösenord" name="password" type="password" autoComplete="current-password" />
       <ErrorText>{state.error}</ErrorText>
+      {state.unconfirmed && state.email && <ResendButton email={state.email} />}
       <button className="btn w-full" disabled={pending}>{pending ? "Loggar in" : "Logga in"}</button>
     </form>
   );

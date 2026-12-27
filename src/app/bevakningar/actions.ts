@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { explain, failure } from "@/lib/errors";
+import { failure } from "@/lib/errors";
 import type { ActionResult } from "@/lib/shared";
 import { createClient, getUser } from "@/lib/supabase";
 
@@ -20,7 +20,6 @@ const schema = z.object({
   area: z.object({ type: z.literal("Polygon"), coordinates: z.tuple([z.array(position).min(4).max(100)]) }).nullable(),
   cadence: z.enum(["instant", "daily", "weekly"]),
   via_email: z.boolean(),
-  via_push: z.boolean(),
   urgent_only: z.boolean(),
 });
 
@@ -42,27 +41,13 @@ export async function deleteWatch(id: string): Promise<void> {
   revalidatePath("/bevakningar");
 }
 
-export async function savePush(subscription: { endpoint: string; keys: { p256dh: string; auth: string } }): Promise<ActionResult> {
+export async function setEmail(on: boolean): Promise<void> {
   const user = await getUser();
-  const parsed = z.object({ endpoint: z.url({ protocol: /^https$/ }).max(1000), keys: z.object({ p256dh: z.string().max(200), auth: z.string().max(100) }) }).safeParse(subscription);
-  if (!user || !parsed.success) return no(explain("not_signed_in"));
+  if (!user) return;
   const supabase = await createClient();
-  const { endpoint, keys } = parsed.data;
-  await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
-  const { error } = await supabase.from("push_subscriptions").insert({ user_id: user.id, endpoint, p256dh: keys.p256dh, auth: keys.auth });
-  if (error) return failure(error);
-  return setChannel("push_enabled", true);
-}
-
-export async function setChannel(channel: "push_enabled" | "email_enabled", on: boolean): Promise<ActionResult> {
-  const user = await getUser();
-  if (!user || !["push_enabled", "email_enabled"].includes(channel)) return no(explain("not_signed_in"));
-  const supabase = await createClient();
-  const { error } = await supabase.from("notification_settings").update({ [channel]: on }).eq("user_id", user.id);
+  await supabase.from("notification_settings").update({ email_enabled: on }).eq("user_id", user.id);
   revalidatePath("/bevakningar");
-  return error ? failure(error) : { ok: true };
 }
-
 export async function setQuiet(form: FormData): Promise<void> {
   const user = await getUser();
   const from = String(form.get("from") ?? "");

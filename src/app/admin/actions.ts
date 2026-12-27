@@ -31,14 +31,34 @@ export async function moderate(type: (typeof types)[number], id: string, action:
       if (base) break;
     }
     if (!base) return no("Bilden finns inte längre.");
-    // Filen måste finnas publikt innan databasen säger att bilden är godkänd.
-    if (action === "approve") await publishImage(id, base, table);
   }
   const { error } = await supabase.rpc("moderate", { p_type: type, p_target: id, p_action: action, p_reason: reason.trim() });
   if (error) return failure(error);
-  if (type === "image" && action === "reject") await unpublishImage(id, base, table);
+  // Databasen har prövat behörigheten. Först nu får filen flyttas.
+  if (type === "image" && (action === "approve" || action === "restore")) {
+    try {
+      await publishImage(id, base, table);
+    } catch {
+      await createServiceClient().from(table).update({ review_state: "pending" }).eq("id", id);
+      return no("Bilden gick inte att publicera. Den ligger kvar i kön, försök igen.");
+    }
+  }
+  if (type === "image" && action === "reject") await unpublishImage(id, base, table).catch((e: Error) => console.error(e.message));
   if (type === "listing" && action === "reject") await tellGuest(id, "Din annons är borttagen", reason.trim());
   return done();
+}
+
+export async function sendTestMail(): Promise<ActionResult<{ to: string }>> {
+  await requireAdmin("/admin/mejl");
+  const to = (await getUser())?.email;
+  if (!to) return no("Ditt konto saknar e-post.");
+  try {
+    await sendMail({ kind: "prov", to, subject: "Provmejl från Fixli", heading: "Mejlen fungerar", blocks: [{ title: "", body: "Kom det här fram i inkorgen är allt rätt inställt. Hamnade det i skräpposten behöver DNS-posterna för fixli.se ses över.", link: "/admin/mejl", label: "Till adminpanelen" }] });
+  } catch (error) {
+    return no(`Det gick inte: ${(error as Error).message}`);
+  }
+  revalidatePath("/admin/mejl");
+  return { ok: true, to };
 }
 
 export async function closeReport(id: string): Promise<ActionResult> {
@@ -76,7 +96,7 @@ async function tellGuest(listing: string, heading: string, text: string) {
   ]);
   if (!owner?.guest_email) return;
   const body = `${text} Öppna länken du fick när annonsen publicerades för att läsa mer eller överklaga.`;
-  await sendMail({ to: owner.guest_email, subject: heading, heading, blocks: [{ title: found?.title ?? "Din annons", body, link: "/regler", label: "Läs reglerna" }] }).catch(() => {});
+  await sendMail({ kind: "gast", to: owner.guest_email, subject: heading, heading, blocks: [{ title: found?.title ?? "Din annons", body, link: "/regler", label: "Läs reglerna" }] }).catch(() => {});
 }
 export async function saveCategory(id: number | null, form: FormData): Promise<ActionResult> {
   await requireAdmin("/admin/kategorier");
@@ -136,7 +156,7 @@ export async function setFlag(key: string, enabled: boolean): Promise<ActionResu
 
 export async function setSetting(key: string, value: number): Promise<ActionResult> {
   await requireAdmin("/admin/installningar");
-  if (!Number.isInteger(value) || value < 1 || value > 1000) return no("Skriv ett heltal mellan 1 och 1000.");
+  if (!Number.isInteger(value) || value < 1 || value > 100_000) return no("Skriv ett heltal mellan 1 och 100 000.");
   const supabase = await createClient();
   const { error } = await supabase.from("app_settings").update({ value }).eq("key", key);
   return error ? failure(error) : done();

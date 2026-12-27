@@ -21,6 +21,8 @@ const config: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
   poweredByHeader: false,
   devIndicators: false,
+  // Bilderna är redan små webp-filer. Vercels bildtjänst har ett tak på gratisplanen, och över det slutar bilder visas.
+  images: { unoptimized: true },
   // Annars hamnar lösenord och andra formulärvärden i utvecklingsloggen.
   logging: { serverFunctions: false },
   experimental: { serverActions: { bodySizeLimit: "5mb" } },

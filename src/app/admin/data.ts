@@ -42,6 +42,10 @@ async function read<T>(name: string, args = {}): Promise<T> {
 export const getQueue = cache(() => read<Queue>("admin_queue"));
 export const getOverview = () => read<Overview>("admin_overview");
 export const getUsers = (q: string) => read<AdminUser[]>("admin_users", { p_q: q || null });
+export type MailState = Record<"day" | "month" | "per_day" | "per_month" | "left" | "waiting" | "given_up", number> & {
+  last_call: string | null; last_account: string | null; errors: { error: string; n: number }[];
+};
+export const getMail = () => read<MailState>("admin_mail");
 export const getStaff = () => read<StaffMember[]>("admin_staff");
 export const getLog = (actor: string | null, all: boolean) => read<LogRow[]>("admin_log", { p_actor: actor, p_all: all });
 

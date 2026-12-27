@@ -113,7 +113,7 @@ test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, requ
 
   const files: Record<string, RegExp> = {
     "/.well-known/security.txt": /^text\/plain; charset=utf-8$/, "/manifest.webmanifest": /manifest\+json/, "/favicon.ico": /icon/, "/icon.png": /png/, "/apple-icon.png": /png/,
-    "/ikoner/192.png": /png/, "/ikoner/maskable-512.png": /png/, "/ikoner/badge.png": /png/, "/sw.js": /javascript/, "/offline.html": /html/, "/api/health": /json/,
+    "/ikoner/192.png": /png/, "/ikoner/maskable-512.png": /png/, "/sw.js": /javascript/, "/offline.html": /html/, "/api/health": /json/,
   };
   for (const [path, type] of Object.entries(files)) {
     const response = await request.get(path);
@@ -121,7 +121,7 @@ test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, requ
     expect(response.headers()["content-type"], path).toMatch(type);
   }
   expect(await (await request.get("/security.txt")).text()).toMatch(/Expires: \d{4}-/);
-  expect((await request.get("/api/utskick")).status()).toBe(401);
+  for (const path of ["/api/utskick", "/api/stadning", "/api/auth-mejl"]) expect((await request.post(path, { data: {} })).status(), path).toBe(401);
 });
 
 test("informationssidor, hjälp och kontakt fungerar utan cookies", async ({ page, context }) => {

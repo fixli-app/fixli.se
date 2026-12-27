@@ -7,18 +7,17 @@ import { LoaderCircle } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import type { Ring } from "@/components/karta/draw-map";
 import { PlaceInput } from "@/components/place-input";
-import { PushToggle } from "@/components/push-toggle";
 import { RADII, type Category, type Kind, type Watch } from "@/lib/shared";
 import { saveWatch } from "./actions";
 
 const DrawMap = dynamic(() => import("@/components/karta/draw-map"), { ssr: false, loading: () => <div className="h-88 rounded-2xl bg-tint sm:h-112" /> });
 
-export function WatchForm({ initial, categories, pushOn }: { initial: Partial<Watch> & { place?: string }; categories: Category[]; pushOn: boolean }) {
+export function WatchForm({ initial, categories }: { initial: Partial<Watch> & { place?: string }; categories: Category[] }) {
   const router = useRouter();
   const [w, setW] = useState({
     name: initial.name ?? "", kind: initial.kind ?? (null as Kind | null), category_ids: initial.category_ids ?? [], keywords: (initial.keywords ?? []).join(", "),
     max_price: initial.max_price ?? null, lat: initial.lat ?? null, lng: initial.lng ?? null, radius_m: initial.radius_m ?? 10_000,
-    cadence: initial.cadence ?? ("instant" as Watch["cadence"]), via_email: initial.via_email ?? true, via_push: initial.via_push ?? false, urgent_only: initial.urgent_only ?? false,
+    cadence: initial.cadence ?? ("daily" as Watch["cadence"]), via_email: initial.via_email ?? true, urgent_only: initial.urgent_only ?? false,
   });
   const [mode, setMode] = useState<"everywhere" | "radius" | "area">(initial.area ? "area" : initial.lat != null ? "radius" : "everywhere");
   const [place, setPlace] = useState(initial.place ?? (initial.lat != null ? "Vald plats" : ""));
@@ -84,10 +83,8 @@ export function WatchForm({ initial, categories, pushOn }: { initial: Partial<Wa
       <fieldset><legend className="mb-3 text-lg font-bold">Hur vill du få veta?</legend>
         <div className="flex flex-wrap gap-2">{([["instant", "Direkt"], ["daily", "En gång om dagen"], ["weekly", "En gång i veckan"]] as const).map(([value, label]) => <label key={value} className={chip}><input type="radio" name="cadence" checked={w.cadence === value} onChange={() => set({ cadence: value })} className="sr-only" />{label}</label>)}</div>
         <div className="mt-3 space-y-1">
-          <p className="py-2 text-muted">Du ser alltid nya träffar under Aviseringar här i Fixli.</p>
-          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={w.via_email} onChange={(e) => set({ via_email: e.target.checked })} className="size-6 accent-primary" /> Skicka även mejl</label>
-          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={w.via_push} onChange={(e) => set({ via_push: e.target.checked })} className="size-6 accent-primary" /> Skicka även notiser till min enhet</label>
-          {w.via_push && <PushToggle initial={pushOn} />}
+          <p className="py-2 text-muted">Du ser alltid nya träffar direkt under Aviseringar här i Fixli. Brådskande annonser mejlas direkt, oavsett vad du väljer.</p>
+          <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={w.via_email} onChange={(e) => set({ via_email: e.target.checked })} className="size-6 accent-primary" /> Skicka mejl</label>
           <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={w.urgent_only} onChange={(e) => set({ urgent_only: e.target.checked })} className="size-6 accent-primary" /> Bara brådskande annonser</label>
         </div>
       </fieldset>

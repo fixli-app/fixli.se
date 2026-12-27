@@ -62,10 +62,6 @@ for (const size of [192, 512]) {
   await writeFile(`public/ikoner/${size}.png`, await icon(size, 0.14, "#ffffff"));
   await writeFile(`public/ikoner/maskable-${size}.png`, await icon(size, 0.24, "#ffffff"));
 }
-// Android använder bara formen i märket, så den görs helt vit.
-const mask = await sharp(symbol).resize(84, 84, { fit: "contain", background: "#0000" }).extractChannel("alpha").toBuffer();
-await sharp({ create: { width: 84, height: 84, channels: 3, background: "#ffffff" } }).joinChannel(mask).extend({ top: 6, bottom: 6, left: 6, right: 6, background: "#ffffff00" }).png().toFile("public/ikoner/badge.png");
-
 // favicon.ico med tre storlekar.
 const sizes = [16, 32, 48];
 const pngs = await Promise.all(sizes.map((s) => icon(s, 0, "#0000")));

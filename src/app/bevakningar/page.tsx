@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BellPlus, MapPinned, Pencil, Trash2 } from "lucide-react";
-import { PushToggle } from "@/components/push-toggle";
 import { getCategories } from "@/lib/listings";
-import { mailReady } from "@/lib/email";
 import { KINDS, type Watch } from "@/lib/shared";
 import { requireUser } from "@/lib/social";
 import { createClient } from "@/lib/supabase";
-import { deleteWatch, setChannel, setQuiet } from "./actions";
+import { deleteWatch, setEmail, setQuiet } from "./actions";
 
 export const metadata: Metadata = { title: "Bevakningar", robots: { index: false } };
 const cadence = { instant: "Direkt", daily: "Varje dag", weekly: "Varje vecka" };
@@ -17,7 +15,7 @@ export default async function WatchesPage() {
   const supabase = await createClient();
   const [{ data, error }, { data: settings }, categories] = await Promise.all([
     supabase.rpc("my_watches"),
-    supabase.from("notification_settings").select("email_enabled,push_enabled,quiet_from,quiet_to").eq("user_id", user.id).single(),
+    supabase.from("notification_settings").select("email_enabled,quiet_from,quiet_to").eq("user_id", user.id).single(),
     getCategories(),
   ]);
   if (error || !settings) throw new Error(`Bevakningar: ${error?.message}`);
@@ -49,13 +47,12 @@ export default async function WatchesPage() {
       ) : <p className="mt-8 rounded-3xl bg-tint p-6 text-lg sm:p-8">Du har inga bevakningar än. Skapa en för din stadsdel, så slipper du leta.</p>}
       <section className="panel mt-10 space-y-6">
         <h2 className="text-xl font-bold">Så når vi dig</h2>
-        <form action={async () => { "use server"; await setChannel("email_enabled", !settings.email_enabled); }} className="flex flex-wrap items-center gap-4">
-          <p className="flex-1"><strong className="block">Mejl</strong><span className="text-sm text-muted">{settings.email_enabled ? "Du får mejl om svar, meddelanden och bevakningar." : "Du får inga mejl om aviseringar."}{!mailReady && " Mejlutskick är inte igång på den här servern än."}</span></p>
+        <form action={async () => { "use server"; await setEmail(!settings.email_enabled); }} className="flex flex-wrap items-center gap-4">
+          <p className="flex-1"><strong className="block">Mejl</strong><span className="text-sm text-muted">{settings.email_enabled ? `Vi mejlar ${user.email} när du får svar, meddelanden, tidsförslag och träffar i dina bevakningar. Är du redan inne och har läst det skickas inget.` : "Du får bara mejl om beslut som gäller ditt konto eller dina annonser."}</span></p>
           <button className="chip">{settings.email_enabled ? "Stäng av mejl" : "Slå på mejl"}</button>
         </form>
-        <div><strong className="mb-2 block">Notiser på den här enheten</strong><PushToggle initial={settings.push_enabled} /></div>
         <form action={setQuiet} className="flex flex-wrap items-end gap-3">
-          <p className="w-full"><strong className="block">Tysta timmar</strong><span className="text-sm text-muted">Mejl och notiser väntar tills tiden är slut. Lämna tomt för att alltid få dem direkt.</span></p>
+          <p className="w-full"><strong className="block">Tysta timmar</strong><span className="text-sm text-muted">Mejlen väntar tills tiden är slut. Lämna tomt för att alltid få dem direkt.</span></p>
           <label className="block"><span className="mb-1 block text-sm font-semibold">Från</span><input type="time" name="from" defaultValue={settings.quiet_from?.slice(0, 5) ?? ""} className="field w-36" /></label>
           <label className="block"><span className="mb-1 block text-sm font-semibold">Till</span><input type="time" name="to" defaultValue={settings.quiet_to?.slice(0, 5) ?? ""} className="field w-36" /></label>
           <button className="chip mb-0.5">Spara tider</button>

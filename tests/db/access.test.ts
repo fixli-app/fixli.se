@@ -256,17 +256,6 @@ describe("underhåll", () => {
     expect(state!.s.state).toBe("gone");
   });
 
-  it("lämnar ut varje utskick en gång och bara till servern", async () => {
-    await expect(db.as(owner, "select public.claim_deliveries('email')")).rejects.toThrow(/permission denied/);
-    const claim = async () => (await db.server("select public.claim_deliveries('email') as r"))[0]!.r;
-    const first = await claim();
-    expect(first.length).toBeGreaterThan(0);
-    expect(first[0].email).toContain("@example.com");
-    expect(await claim()).toEqual([]);
-    await db.server("select public.finish_deliveries($1::bigint[])", [first.map((d: { id: number }) => d.id)]);
-    expect(await db.admin("select 1 from public.notification_deliveries where sent_at is null and send_after <= now()")).toEqual([]);
-  });
-
   it("begränsar per nyckel", async () => {
     const take = async () => (await db.server("select public.take_limit('ip:test', 2, 60) as ok"))[0]!.ok;
     expect([await take(), await take(), await take()]).toEqual([true, true, false]);

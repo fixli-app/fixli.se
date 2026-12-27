@@ -1,6 +1,6 @@
 // Lokalt demoläge: samma migrationer i en databas i minnet, påhittade annonser och en liten
 // ersättare för Supabases API. Når aldrig molnet. Kör: npm run demo
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -19,6 +19,20 @@ const db = await createDb();
 const accounts = new Map<string, { id: string; password: string }>();
 const factors = new Map<string, { id: string; status: string }>();
 // Påhittad inloggning med Google och liknande.
+// Engångslänkar från mejl, och de mejl som skickats. Läs dem på http://127.0.0.1:54321/mejl
+const links = new Map<string, string>();
+const outbox: { to: string; subject: string; html: string; text: string; at: Date }[] = [];
+const HOOK_KEY = randomBytes(32).toString("base64");
+async function authMail(type: string, email: string, redirect: string) {
+  const id = accounts.get(email)?.id;
+  if (!id) return;
+  const token = randomBytes(24).toString("hex");
+  links.set(token, id);
+  const body = JSON.stringify({ user: { email }, email_data: { token: "123456", token_hash: token, redirect_to: redirect, email_action_type: type } });
+  const time = String(Math.floor(Date.now() / 1000));
+  const signature = createHmac("sha256", Buffer.from(HOOK_KEY, "base64")).update(`demo.${time}.${body}`).digest("base64");
+  await fetch(`http://localhost:${APP_PORT}/api/auth-mejl`, { method: "POST", body, headers: { "webhook-id": "demo", "webhook-timestamp": time, "webhook-signature": `v1,${signature}` } });
+}
 const linked = new Map<string, Set<string>>();
 const codes = new Map<string, string>();
 const files = new Map<string, { data: Buffer; type: string }>();
@@ -47,9 +61,9 @@ async function userJson(id: string) {
   return user && { ...user, factors: factor ? [{ ...factor, factor_type: "totp", created_at: user.created_at, updated_at: user.created_at }] : [], aud: "authenticated", role: "authenticated", app_metadata: { providers: [...(linked.get(id) ?? ["email"])] }, user_metadata: user.raw_user_meta_data };
 }
 
-async function session(id: string, aal = "aal1") {
+async function session(id: string, aal = "aal1", method = "password") {
   const expires = Math.floor(Date.now() / 1000) + 86_400;
-  const body = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: id, aal, role: "authenticated", exp: expires })}`;
+  const body = `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: id, aal, amr: [{ method, timestamp: expires - 86_400 }], role: "authenticated", exp: expires })}`;
   return { access_token: `${body}.${sign(body)}`, token_type: "bearer", expires_in: 86_400, expires_at: expires, refresh_token: `${id}:${aal}`, user: await userJson(id) };
 }
 
@@ -109,7 +123,16 @@ async function auth(path: string, params: URLSearchParams, body: Row, request: I
     const [id, aal] = String(body.refresh_token).split(":");
     return (await userJson(id!)) ? [200, await session(id!, aal)] : [400, { msg: "Ogiltig" }];
   }
-  if (path === "recover") return [200, {}];
+  if (path === "recover") {
+    await authMail("recovery", body.email, params.get("redirect_to") ?? "");
+    return [200, {}];
+  }
+  if (path === "resend") return [200, {}];
+  if (path === "verify") {
+    const id = links.get(body.token_hash);
+    links.delete(body.token_hash);
+    return id ? [200, await session(id, "aal1", "otp")] : [403, { error_code: "otp_expired", msg: "Gammal länk" }];
+  }
   const me = readToken(request)?.sub;
   if (path === "user" && request.method === "PUT" && me) {
     const account = [...accounts.values()].find((a) => a.id === me);
@@ -341,6 +364,18 @@ createServer((request, response) => {
         else response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         return void response.end("html" in answer ? answer.html : undefined);
       }
+      if (area === "resend") {
+        const mail = JSON.parse(Buffer.concat(chunks).toString());
+        outbox.unshift({ to: mail.to[0], subject: mail.subject, html: mail.html, text: mail.text, at: new Date() });
+        response.writeHead(200, { "content-type": "application/json" });
+        return void response.end(JSON.stringify({ id: crypto.randomUUID() }));
+      }
+      if (area === "mejl") {
+        const json = url.searchParams.has("json");
+        response.writeHead(200, { "content-type": json ? "application/json" : "text/html; charset=utf-8" });
+        const safe = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+        return void response.end(json ? JSON.stringify(outbox) : `<!doctype html><html lang="sv"><meta charset="utf-8"><title>Demots inkorg</title><body style="font:16px system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem"><h1>Mejl som demot har skickat</h1>${outbox.map((m) => `<h2 style="font-size:1rem">${safe(m.subject)}, till ${safe(m.to)}</h2><iframe srcdoc="${safe(m.html)}" sandbox="allow-popups allow-top-navigation-by-user-activation" style="width:100%;height:26rem;border:1px solid #ccc;border-radius:12px"></iframe>`).join("") || "<p>Inget än. Prova Glömt lösenordet.</p>"}</body></html>`);
+      }
       const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {};
       [status, result] = await (area === "auth" ? auth : rest)(segments.join("/"), url.searchParams, body, request);
       if (request.headers.accept?.includes("pgrst.object") && Array.isArray(result)) result = result[0];
@@ -356,7 +391,9 @@ createServer((request, response) => {
   });
 }).listen(API_PORT, "127.0.0.1");
 
-console.log(`${n} annonser klara. Logga in med demo@fixli.se, moderator@fixli.se eller admin@fixli.se och ${PASSWORD}. Engångskod: ${MFA_CODE}`);
+console.log(`${n} annonser klara. Logga in med demo@fixli.se, moderator@fixli.se eller admin@fixli.se och ${PASSWORD}. Engångskod: ${MFA_CODE}. Mejl som skickas syns på http://127.0.0.1:${API_PORT}/mejl`);
+// Exempeldata ska inte ge mejl när demot startar.
+await db.admin("update public.notification_deliveries set sent_at = now()");
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(APP_PORT)], {
   stdio: "inherit",
   env: {
@@ -367,6 +404,20 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${API_PORT}`,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "demo",
     SUPABASE_SECRET_KEY: SERVICE_KEY,
+    RESEND_API_KEY: "demo",
+    RESEND_URL: `http://127.0.0.1:${API_PORT}/resend`,
+    SEND_EMAIL_HOOK_SECRET: `v1,whsec_${HOOK_KEY}`,
   },
 });
+// Motsvarar schemat i Supabase, men tätare.
+setInterval(async () => {
+  try {
+    await db.admin("select private.dispatch_mail()");
+    const calls = await db.admin("delete from net.calls returning url, headers");
+    const call = calls.find((c) => c.url.startsWith("https://fixli.se/"));
+    if (call) await fetch(call.url.replace("https://fixli.se", `http://localhost:${APP_PORT}`), { method: "POST", headers: call.headers });
+  } catch (error) {
+    console.error("Demots schema:", (error as Error).message);
+  }
+}, 4000);
 app.on("exit", (code) => process.exit(code ?? 0));

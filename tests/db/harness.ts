@@ -23,6 +23,9 @@ const SUPABASE_STUB = `
   create function storage.foldername(name text) returns text[] language sql immutable as
     $$ select (string_to_array(name, '/'))[1:cardinality(string_to_array(name, '/')) - 1] $$;
   create publication supabase_realtime;
+  create schema net; create table net.calls (id bigint generated always as identity, url text, headers jsonb);
+  create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds int) returns bigint language sql as
+    $$ insert into net.calls (url, headers) values (url, headers) returning id $$;
 `;
 
 export type Row = Record<string, any>;
