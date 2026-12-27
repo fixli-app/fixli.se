@@ -125,7 +125,7 @@ test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, requ
 });
 
 test("informationssidor, hjälp och kontakt fungerar utan cookies", async ({ page, context }) => {
-  for (const path of ["om", "regler", "villkor", "integritet", "cookies", "tjana-pengar-lagligt", "tillganglighet", "sakerhetsbrister"]) {
+  for (const path of ["om", "regler", "villkor", "integritet", "radera-uppgifter", "cookies", "tjana-pengar-lagligt", "tillganglighet", "sakerhetsbrister"]) {
     expect((await page.goto(`/${path}`))!.status(), path).toBe(200);
   }
   await page.goto("/hjalp?q=bilder");

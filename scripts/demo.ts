@@ -84,6 +84,11 @@ async function authorize(params: URLSearchParams): Promise<{ location: string } 
     return { location: back.href };
   }
   const provider = params.get("provider") ?? "google";
+  if (!email && params.has("name")) {
+    back.searchParams.set("error", "server_error");
+    back.searchParams.set("error_description", "Error getting user email from external provider");
+    return { location: back.href };
+  }
   if (!email) {
     const clean = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     const hidden = ["provider", "redirect_to"].map((key) => `<input type="hidden" name="${key}" value="${clean(params.get(key) ?? "")}">`).join("");
@@ -113,7 +118,7 @@ async function auth(path: string, params: URLSearchParams, body: Row, request: I
     if (account?.password !== body.password) return [400, { error_code: "invalid_credentials", msg: "Fel uppgifter" }];
     return [200, await session(account!.id)];
   }
-  if (path === "settings") return [200, { external: { email: true, google: true, apple: true, azure: true } }];
+  if (path === "settings") return [200, { external: { email: true, google: true, azure: true, facebook: true } }];
   if (path === "token" && params.get("grant_type") === "pkce") {
     const id = codes.get(body.auth_code);
     codes.delete(body.auth_code);

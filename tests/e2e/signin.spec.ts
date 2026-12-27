@@ -51,9 +51,13 @@ test("utkastet följer med när man skapar konto med Google", async ({ browser }
 test("samma e-post ger samma konto, och avbrott förklaras", async ({ browser }) => {
   const page = await browser.newPage();
   await page.goto("/logga-in?till=/sparade");
-  await page.getByRole("link", { name: "Fortsätt med Apple" }).click();
+  await page.getByRole("link", { name: "Fortsätt med Microsoft" }).click();
   await page.getByRole("button", { name: "Avbryt" }).click();
   await expect(page.getByText("Inloggningen avbröts.")).toBeVisible();
+  await page.getByRole("link", { name: "Fortsätt med Facebook" }).click();
+  await page.getByLabel("E-post").fill("");
+  await page.getByRole("button", { name: "Fortsätt" }).click();
+  await expect(page.getByText("Vi fick ingen e-postadress därifrån")).toBeVisible();
   await viaGoogle(page, "karin@example.com");
   await page.waitForURL("**/sparade");
   await page.goto("/konto");
@@ -63,7 +67,7 @@ test("samma e-post ger samma konto, och avbrott förklaras", async ({ browser })
 });
 
 test("startlänken släpper bara igenom påslagna tjänster och egna adresser", async ({ request }) => {
-  const off = await request.get("/auth/start?med=facebook", { maxRedirects: 0 });
+  const off = await request.get("/auth/start?med=apple", { maxRedirects: 0 });
   expect(off.headers().location).toContain("/logga-in?fel=tjanst");
   const evil = await request.get(`/auth/start?med=google&till=${encodeURIComponent("https://ond.example")}`, { maxRedirects: 0 });
   expect(evil.status()).toBe(303);
