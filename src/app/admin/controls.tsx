@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { Ban, Check, LoaderCircle, Lock, RotateCcw, ShieldCheck, Trash2 } from "lucide-react";
 import type { ActionResult, Category } from "@/lib/shared";
 import {
-  addTerm, answerAppeal, closeReport, moderate, saveCategory, sendTestMail, setFlag, setModerator, setSetting, setTerm, testText, type Decision,
+  addTerm, answerAppeal, closeReport, moderate, saveCategory, sendTestAlert, sendTestMail, setFlag, setModerator, setSetting, setTerm, testText, type Decision,
 } from "./actions";
 
 const tabs = [
@@ -127,6 +127,22 @@ export function TestMail() {
         return result;
       })}>{pending && <LoaderCircle size={18} aria-hidden className="animate-spin" />} Skicka provmejl till mig</button>
       <p role="status" className="mt-2 font-semibold text-primary empty:hidden">{sent && `Skickat till ${sent}. Titta även i skräpposten.`}</p>
+      <Problem>{error}</Problem>
+    </div>
+  );
+}
+
+export function TestAlert({ email }: { email: string }) {
+  const [sent, setSent] = useState(false);
+  const { pending, error, run } = useRun();
+  return (
+    <div className="mt-4">
+      <button type="button" className="btn-quiet" disabled={pending} onClick={() => run(async () => {
+        const result = await sendTestAlert();
+        setSent(result.ok);
+        return result;
+      })}>{pending && <LoaderCircle size={18} aria-hidden className="animate-spin" />} Skicka provlarm</button>
+      <p role="status" className="mt-2 font-semibold text-primary empty:hidden">{sent && `Provlarmet är på väg till ${email}.`}</p>
       <Problem>{error}</Problem>
     </div>
   );

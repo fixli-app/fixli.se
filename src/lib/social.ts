@@ -8,6 +8,11 @@ import { createClient, getUser } from "./supabase";
 async function read<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(name, args);
+  // Ett avstängt konto ska få se beslutet och kunna överklaga, inte en felsida.
+  if (error?.message === "suspended") {
+    const { suspension } = await getUnread();
+    redirect(suspension ? `/beslut/${suspension}` : "/kontakt");
+  }
   if (error) throw new Error(`${name}: ${error.message}`);
   return data as T;
 }
@@ -45,11 +50,11 @@ export async function getListingInterests(id: string): Promise<Interest[] | null
 }
 
 const nothing = { messages: 0, notifications: 0, suspended: false as boolean | null, suspension: null as string | null, staff: false };
-export async function getUnread(): Promise<typeof nothing> {
+export const getUnread = cache(async (): Promise<typeof nothing> => {
   const supabase = await createClient();
   const { data } = await supabase.rpc("unread_counts");
   return (data ?? nothing) as typeof nothing;
-}
+});
 export async function getFavoriteIds(): Promise<string[]> {
   const supabase = await createClient();
   const { data } = await supabase.from("favorites").select("listing_id").limit(1000);

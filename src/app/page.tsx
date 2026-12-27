@@ -8,7 +8,7 @@ import { ListingCard } from "@/components/listing-card";
 import { Nearby } from "@/components/nearby";
 import { getCategories, searchListings } from "@/lib/listings";
 import { searchHref, slugify } from "@/lib/shared";
-import { ensureComplete, getProfile } from "@/lib/social";
+import { ensureComplete, getProfile, getUnread } from "@/lib/social";
 import { getUser } from "@/lib/supabase";
 import { getTodos } from "@/lib/today";
 import { site } from "@/lib/site";
@@ -45,7 +45,7 @@ const todoIcons = { time: CalendarClock, meet: CalendarCheck, reply: HandHelping
 export default async function Home({ searchParams }: PageProps<"/">) {
   const [{ konto }, all, user] = await Promise.all([searchParams, getCategories(), getUser()]);
   await ensureComplete(user, "/");
-  const [profile, todos] = user ? await Promise.all([getProfile(user.id), getTodos(user.id)]) : [null, []];
+  const [profile, todos] = user ? await Promise.all([getProfile(user.id), getUnread().then(({ suspended }) => (suspended ? [] : getTodos(user.id)))]) : [null, []];
   const categories = all.filter((c) => !c.parent_id);
   // Rutan och kartan behöver inte beskrivningar och bilder.
   const light = all.map((c) => ({ ...c, description: "", image: null }));

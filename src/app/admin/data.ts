@@ -45,6 +45,11 @@ export const getUsers = (q: string) => read<AdminUser[]>("admin_users", { p_q: q
 export type MailState = Record<"day" | "month" | "per_day" | "per_month" | "left" | "waiting" | "given_up", number> & {
   last_call: string | null; last_account: string | null; errors: { error: string; n: number }[];
 };
+export type Alerts = {
+  last_ok: string | null; down_since: string | null; last_error: string | null; ready: boolean; email: string;
+  crashes: { source: "server" | "browser"; place: string; message: string; n: number; last_at: string }[];
+};
+export const getAlerts = () => read<Alerts>("admin_alerts");
 export const getMail = () => read<MailState>("admin_mail");
 export const getStaff = () => read<StaffMember[]>("admin_staff");
 export const getLog = (actor: string | null, all: boolean) => read<LogRow[]>("admin_log", { p_actor: actor, p_all: all });

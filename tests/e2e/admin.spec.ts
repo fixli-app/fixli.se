@@ -132,8 +132,12 @@ test("admin stänger av, personen får veta det, överklagar och återställs", 
   await boss.getByRole("button", { name: "Stäng av kontot" }).click();
   await expect(boss.getByRole("heading", { name: "Den här annonsen är avslutad" }).or(boss.getByRole("heading", { name: "Sidan finns inte" }))).toBeVisible();
 
-  await user.goto("/");
-  await expect(user.getByText("Ditt konto är avstängt.")).toBeVisible();
+  for (const path of ["/meddelanden", "/mina-annonser", "/mina-intressen", "/konto", "/"]) {
+    expect((await user.goto(path))!.status(), path).toBe(200);
+    await expect(user.getByText("Ditt konto är avstängt.")).toBeVisible();
+    await expect(user.getByRole("heading", { name: "Något gick fel" }), path).toHaveCount(0);
+  }
+  await expect(user.getByRole("button", { name: "Skapa annons gratis" })).toBeVisible();
   await user.getByRole("link", { name: "Läs varför och överklaga" }).click();
   await user.getByLabel("Din överklagan").fill("Jag har inte gjort något av det här, titta gärna igen.");
   await user.getByRole("button", { name: "Skicka överklagan" }).click();

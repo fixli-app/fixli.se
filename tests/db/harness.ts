@@ -23,9 +23,17 @@ const SUPABASE_STUB = `
   create function storage.foldername(name text) returns text[] language sql immutable as
     $$ select (string_to_array(name, '/'))[1:cardinality(string_to_array(name, '/')) - 1] $$;
   create publication supabase_realtime;
-  create schema net; create table net.calls (id bigint generated always as identity, url text, headers jsonb);
+  create schema net; create table net.calls (id bigint generated always as identity, url text, headers jsonb, body jsonb);
   create function net.http_post(url text, body jsonb, headers jsonb, timeout_milliseconds int) returns bigint language sql as
-    $$ insert into net.calls (url, headers) values (url, headers) returning id $$;
+    $$ insert into net.calls (url, headers, body) values (url, headers, body) returning id $$;
+  create function net.http_get(url text, timeout_milliseconds int) returns bigint language sql as
+    $$ insert into net.calls (url) values (url) returning id $$;
+  create table net._http_response (id bigint, status_code int, content text, timed_out boolean, error_msg text);
+  create schema vault; create table vault.decrypted_secrets (id uuid default gen_random_uuid(), name text unique, decrypted_secret text);
+  create function vault.create_secret(new_secret text, new_name text) returns uuid language sql as
+    $$ insert into vault.decrypted_secrets (name, decrypted_secret) values (new_name, new_secret) returning id $$;
+  create function vault.update_secret(secret_id uuid, new_secret text) returns void language sql as
+    $$ update vault.decrypted_secrets set decrypted_secret = new_secret where id = secret_id $$;
 `;
 
 export type Row = Record<string, any>;

@@ -60,7 +60,7 @@ async function post(mail: Mail) {
 }
 
 // Mejl som någon väntar på just nu. De räknas mot dygnsgränsen, så att notiserna håller sig undan.
-export async function sendMail(mail: Mail & { kind: "konto" | "gast" | "arende" | "prov" }) {
+export async function sendMail(mail: Mail & { kind: "konto" | "gast" | "arende" | "prov" | "larm" }) {
   await post(mail);
   await createServiceClient().rpc("log_mail", { p_kind: mail.kind });
 }

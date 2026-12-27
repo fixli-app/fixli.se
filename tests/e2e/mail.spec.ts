@@ -71,4 +71,28 @@ test("admin ser om mejlen fungerar och får veta om nya ärenden", async ({ brow
   await boss.getByRole("button", { name: "Skicka provmejl till mig" }).click();
   await expect(boss.getByText("Skickat till admin@fixli.se.")).toBeVisible();
   await expect(boss.getByLabel("Behöver åtgärdas")).toHaveCount(0);
+
+  await boss.getByRole("button", { name: "Skicka provlarm" }).click();
+  await expect(boss.getByText("Provlarmet är på väg till info@fixli.se.")).toBeVisible();
+  await expect.poll(async () => (await inbox(request, "info@fixli.se")).some((m) => m.subject === "Provlarm från Fixli"), { timeout: 20_000 }).toBe(true);
+});
+
+test("en krasch i webbläsaren mejlas en gång, utan personuppgifter", async ({ page, request }) => {
+  const name = Math.random().toString(36).replace(/[^a-z]/g, "");
+  const secret = "a1".repeat(16);
+  await page.goto("/hjalp");
+  for (let i = 0; i < 2; i++) {
+    const status = await page.evaluate(async ([text, path]) => (await fetch("/api/krasch", { method: "POST", body: JSON.stringify({ path, message: text }) })).status,
+      [`TypeError: ${name} för anna@example.com på 070-174 06 05`, `/hantera/${secret}`]);
+    expect(status).toBe(204);
+  }
+  const mine = async () => (await inbox(request, "info@fixli.se")).filter((m) => m.text.includes(name));
+  await expect.poll(async () => (await mine()).length, { timeout: 20_000 }).toBe(1);
+  await page.waitForTimeout(2000);
+  const [mail, ...more] = await mine();
+  expect(more).toEqual([]);
+  expect(mail!.subject).toBe("Fel på Fixli: /hantera");
+  for (const hidden of ["anna@example.com", "070-174", secret]) expect(mail!.text).not.toContain(hidden);
+  // Andra webbplatser och program släpps inte in.
+  expect((await request.post("/api/krasch", { data: { path: "/", message: "x" } })).status()).toBe(403);
 });

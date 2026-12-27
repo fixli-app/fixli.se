@@ -8,6 +8,8 @@ export const maxDuration = 60;
 export async function POST(request: Request) {
   if (!(await fromSchedule(request))) return new Response(null, { status: 401 });
   const service = createServiceClient();
+  // Databasen behöver mejlnyckeln för att kunna larma när webbplatsen ligger nere.
+  await service.rpc("save_alert_key", { p_key: process.env.RESEND_API_KEY ?? "" });
   const { data, error } = await service.rpc("old_images");
   if (error) throw new Error(`Städning: ${error.message}`);
   const images = data as { id: string; upload_path: string }[];

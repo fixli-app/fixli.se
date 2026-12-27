@@ -396,6 +396,9 @@ createServer((request, response) => {
 }).listen(API_PORT, "127.0.0.1");
 
 console.log(`${n} annonser klara. Logga in med demo@fixli.se, moderator@fixli.se eller admin@fixli.se och ${PASSWORD}. Engångskod: ${MFA_CODE}. Mejl som skickas syns på http://127.0.0.1:${API_PORT}/mejl`);
+// I demot finns ingen som vaktar sidan.
+await db.admin("update private.site_watch set last_ok = now()");
+await db.admin("select public.save_alert_key('demo')");
 // Exempeldata ska inte ge mejl när demot startar.
 await db.admin("update public.notification_deliveries set sent_at = now()");
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(APP_PORT)], {
@@ -417,7 +420,8 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
 setInterval(async () => {
   try {
     await db.admin("select private.dispatch_mail()");
-    const calls = await db.admin("delete from net.calls returning url, headers");
+    const calls = await db.admin("delete from net.calls returning url, headers, body");
+    for (const { body } of calls.filter((c) => c.url.startsWith("https://api.resend.com/"))) outbox.unshift({ to: body.to[0], subject: body.subject, html: body.text, text: body.text, at: new Date() });
     const call = calls.find((c) => c.url.startsWith("https://fixli.se/"));
     if (call) await fetch(call.url.replace("https://fixli.se", `http://localhost:${APP_PORT}`), { method: "POST", headers: call.headers });
   } catch (error) {

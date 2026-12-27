@@ -48,6 +48,16 @@ export async function moderate(type: (typeof types)[number], id: string, action:
   return done();
 }
 
+export async function sendTestAlert(): Promise<ActionResult> {
+  await requireAdmin("/admin/mejl");
+  await createServiceClient().rpc("save_alert_key", { p_key: process.env.RESEND_API_KEY ?? "" });
+  const { data, error } = await (await createClient()).rpc("admin_test_alert");
+  if (error) return failure(error);
+  if (!data) return no("RESEND_API_KEY saknas i Vercel, så databasen kan inte larma.");
+  revalidatePath("/admin/mejl");
+  return { ok: true };
+}
+
 export async function sendTestMail(): Promise<ActionResult<{ to: string }>> {
   await requireAdmin("/admin/mejl");
   const to = (await getUser())?.email;
