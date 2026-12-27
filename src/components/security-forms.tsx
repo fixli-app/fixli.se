@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { LoaderCircle, ShieldCheck } from "lucide-react";
+import { RobotBox, useRobotCheck } from "@/components/robot-check";
 import { changePassword, deleteAccount, removeMfa, requestReset, startMfa, verifyMfa } from "@/app/sakerhet/actions";
 
 function useForm() {
@@ -79,11 +80,12 @@ export function PasswordForm({ withCurrent }: { withCurrent: boolean }) {
   const [next, setNext] = useState("");
   const [done, setDone] = useState(false);
   const { pending, error, setError, run } = useForm();
+  const { check, getToken } = useRobotCheck();
   return (
     <form className="max-w-sm space-y-4" onSubmit={(event) => {
       event.preventDefault();
       run(async () => {
-        const result = await changePassword(withCurrent ? current : null, next);
+        const result = await changePassword(withCurrent ? current : null, next, withCurrent ? await getToken() : "");
         setDone(result.ok);
         setError(result.ok ? "" : result.error);
         if (result.ok) { setCurrent(""); setNext(""); }
@@ -93,6 +95,7 @@ export function PasswordForm({ withCurrent }: { withCurrent: boolean }) {
       <label className="block"><span className="mb-1.5 block font-semibold">Nytt lösenord</span><input type="password" autoComplete="new-password" required minLength={10} maxLength={72} value={next} onChange={(e) => setNext(e.target.value)} className="field" /><span className="mt-1 block text-sm text-muted">Minst 10 tecken.</span></label>
       <Problem>{error}</Problem>
       <p role="status" className="font-semibold text-primary empty:hidden">{done && "Lösenordet är bytt. Andra enheter är utloggade."}</p>
+      {withCurrent && <RobotBox check={check} />}
       <button className="btn" disabled={pending}>{pending && <Spinner />} Byt lösenord</button>
     </form>
   );
@@ -102,18 +105,20 @@ export function ResetForm() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const { pending, error, setError, run } = useForm();
+  const { check, getToken } = useRobotCheck();
   if (sent) return <p role="status" className="rounded-2xl bg-tint p-6">Om {email} har ett konto har vi skickat en länk dit. Titta även i skräpposten.</p>;
   return (
     <form className="space-y-5" onSubmit={(event) => {
       event.preventDefault();
       run(async () => {
-        const result = await requestReset(email);
+        const result = await requestReset(email, await getToken());
         if (result.ok) setSent(true);
         else setError(result.error);
       });
     }}>
       <label className="block"><span className="mb-1.5 block font-semibold">E-post</span><input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="field" /></label>
       <Problem>{error}</Problem>
+      <RobotBox check={check} />
       <button className="btn w-full" disabled={pending}>{pending && <Spinner />} Skicka länk</button>
     </form>
   );

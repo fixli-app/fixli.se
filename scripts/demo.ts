@@ -13,6 +13,7 @@ const APP_PORT = 3001;
 const SECRET = "bara-for-lokal-demo";
 const PASSWORD = "demo-losenord";
 const SERVICE_KEY = "demo-hemlig";
+const ROBOT = process.env.DEMO_ROBOT ?? "";
 const MFA_CODE = "123456";
 
 const db = await createDb();
@@ -109,6 +110,8 @@ async function authorize(params: URLSearchParams): Promise<{ location: string } 
 }
 
 async function auth(path: string, params: URLSearchParams, body: Row, request: IncomingMessage): Promise<[number, unknown]> {
+  const guarded = ["signup", "recover", "resend"].includes(path) || (path === "token" && params.get("grant_type") === "password");
+  if (ROBOT && guarded && body.gotrue_meta_security?.captcha_token !== "XXXX.DUMMY.TOKEN.XXXX") return [400, { error_code: "captcha_failed", msg: "Saknar kontroll" }];
   if (path === "signup") {
     if (accounts.has(body.email)) return [422, { error_code: "user_already_exists", msg: "Finns redan" }];
     return [200, await session(await addUser(body.data?.display_name ?? "Ny medlem", body.email, body.password))];
@@ -414,6 +417,9 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     RESEND_API_KEY: "demo",
     RESEND_URL: `http://127.0.0.1:${API_PORT}/resend`,
     SEND_EMAIL_HOOK_SECRET: `v1,whsec_${HOOK_KEY}`,
+    // DEMO_ROBOT=1 slår på robotskyddet med Cloudflares provnycklar, DEMO_ROBOT=2 med dem som alltid säger nej. Kräver internet.
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: ROBOT && `${ROBOT}x00000000000000000000${ROBOT === "1" ? "AA" : "AB"}`,
+    TURNSTILE_SECRET_KEY: ROBOT && `${ROBOT}x0000000000000000000000000000000AA`,
   },
 });
 // Motsvarar schemat i Supabase, men tätare.

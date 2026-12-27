@@ -6,6 +6,7 @@ import { z } from "zod";
 import { removeFiles } from "@/lib/images";
 import { withinLimit } from "@/lib/limit";
 import { safePath } from "@/lib/paths";
+import { robotMessage } from "@/lib/robot";
 import type { ActionResult } from "@/lib/shared";
 import { createClient, createServiceClient, getUser } from "@/lib/supabase";
 import { site } from "@/lib/site";
@@ -41,7 +42,7 @@ export async function removeMfa(factor: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function changePassword(current: string | null, next: string): Promise<ActionResult> {
+export async function changePassword(current: string | null, next: string, robot: string): Promise<ActionResult> {
   const user = await getUser();
   if (!user?.email) return no("Logga in först.");
   const parsed = password.safeParse(next);
@@ -51,7 +52,8 @@ export async function changePassword(current: string | null, next: string): Prom
     // Kontrolleras utan att röra den nuvarande sessionen.
     const { createClient: plain } = await import("@supabase/supabase-js");
     const check = plain(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
-    const { error } = await check.auth.signInWithPassword({ email: user.email, password: current });
+    const { error } = await check.auth.signInWithPassword({ email: user.email, password: current, options: { captchaToken: robot } });
+    if (error?.code === "captcha_failed") return no(robotMessage);
     if (error) return no("Det nuvarande lösenordet stämmer inte.");
     await check.auth.signOut({ scope: "local" });
   } else {
@@ -73,11 +75,12 @@ export async function signOutEverywhere() {
   redirect("/");
 }
 
-export async function requestReset(email: string): Promise<ActionResult> {
+export async function requestReset(email: string, robot: string): Promise<ActionResult> {
   if (!z.email().safeParse(email.trim()).success) return no("Skriv en giltig e-postadress.");
   if (!(await withinLimit("losenord", 5))) return no("Du har bett om flera länkar på kort tid. Vänta en stund.");
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${site}/auth/callback?next=/nytt-losenord` });
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${site}/auth/callback?next=/nytt-losenord`, captchaToken: robot });
+  if (error?.code === "captcha_failed") return no(robotMessage);
   if (error?.code === "over_email_send_rate_limit") return no("För många mejl har skickats just nu. Försök igen om en stund.");
   return { ok: true };
 }

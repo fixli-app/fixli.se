@@ -16,6 +16,7 @@ import { understand } from "@/lib/understand";
 import type { OwnListing } from "@/lib/listings";
 import { ImagePicker, type Picked } from "@/components/image-picker";
 import { inviteHelper } from "@/app/meddelanden/actions";
+import { RobotBox, useRobotCheck } from "@/components/robot-check";
 import { guestPublish, guestSave } from "./guest-actions";
 import { arrangeImages, publishListing, uploadImage } from "./actions";
 
@@ -93,6 +94,7 @@ export default function ListingForm({ categories, initial, initialImages, userEm
 }) {
   const [guestEmail, setGuestEmail] = useState("");
   const [trap, setTrap] = useState("");
+  const robot = useRobotCheck();
   const [sent, setSent] = useState<{ to: string; demoLink?: string } | null>(null);
   const [images, setImages] = useState<Picked[]>(() =>
     initialImages.map((i) => ({ key: i.id, id: i.id, url: `/api/bild/${i.upload_path}-s.webp`, pending: i.review_state === "pending" })));
@@ -198,7 +200,7 @@ export default function ListingForm({ categories, initial, initialImages, userEm
         return setDone({ review: saved.review, images: false, href: `/${d.kind === "seek" ? "uppdrag" : "erbjuds"}/${at.slug}/${slugify(d.city)}/${saved.slug}-${saved.short_id}` });
       }
       if (!userEmail) {
-        const result = await guestPublish(payload, guestEmail, trap);
+        const result = await guestPublish(payload, guestEmail, trap, await robot.getToken());
         if (!result.ok) return fail(result);
         localStorage.removeItem(KEY);
         moved.current = true;
@@ -496,6 +498,7 @@ export default function ListingForm({ categories, initial, initialImages, userEm
                     <input tabIndex={-1} autoComplete="off" aria-hidden value={trap} onChange={(e) => setTrap(e.target.value)} name="webbplats" className="absolute -left-[9999px]" />
                     <button type="button" className="btn shrink-0" disabled={pending} onClick={publish}>{pending && <LoaderCircle size={19} aria-hidden className="animate-spin" />} Skicka länk</button>
                   </div>
+                  <RobotBox check={robot.check} />
                 </div>
               )}
             </div>

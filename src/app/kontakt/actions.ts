@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { mailReady, sendMail } from "@/lib/email";
 import { withinLimit } from "@/lib/limit";
+import { isHuman, robotMessage } from "@/lib/robot";
 import type { ActionResult } from "@/lib/shared";
 import { createServiceClient, getUser } from "@/lib/supabase";
 
@@ -20,6 +21,7 @@ export async function sendTicket(form: FormData): Promise<ActionResult<{ number:
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]!.message };
   const service = createServiceClient();
   if (!(await withinLimit("kontakt", 5))) return { ok: false, error: "Du har skickat flera ärenden på kort tid. Vänta en stund." };
+  if (!(await isHuman(String(values.robot ?? "")))) return { ok: false, error: robotMessage };
   const user = await getUser();
   const { data, error } = await service.from("support_tickets").insert({ ...parsed.data, user_id: user?.id ?? null }).select("id").single();
   if (error) return { ok: false, error: "Det gick inte att skicka. Försök igen om en stund." };

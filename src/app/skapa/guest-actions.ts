@@ -8,6 +8,7 @@ import { mailReady, sendMail } from "@/lib/email";
 import { explain, failure } from "@/lib/errors";
 import { withinLimit } from "@/lib/limit";
 import { listingSchema, type ListingPayload } from "@/lib/listing-schema";
+import { isHuman, robotMessage } from "@/lib/robot";
 import type { ActionResult } from "@/lib/shared";
 import { createServiceClient } from "@/lib/supabase";
 
@@ -16,7 +17,7 @@ const hash = (token: string) => createHash("sha256").update(token).digest("hex")
 const newToken = () => randomBytes(32).toString("base64url");
 const demo = Boolean(process.env.NEXT_PUBLIC_DEMO);
 
-export async function guestPublish(payload: ListingPayload, email: string, trap: string): Promise<ActionResult<{ demoLink?: string }>> {
+export async function guestPublish(payload: ListingPayload, email: string, trap: string, robot: string): Promise<ActionResult<{ demoLink?: string }>> {
   if (trap) return { ok: true };
   if (!mailReady && !demo) return no("Det går inte att publicera utan konto just nu.");
   const parsed = listingSchema.safeParse(payload);
@@ -24,6 +25,7 @@ export async function guestPublish(payload: ListingPayload, email: string, trap:
   if (!parsed.success) return no("Kontrollera uppgifterna i annonsen.", String(parsed.error.issues[0]?.path[0] ?? ""));
   if (!address.success) return no("Skriv en giltig e-postadress.");
   if (!(await withinLimit("gast", 5))) return no(explain("rate_limited"));
+  if (!(await isHuman(robot))) return no(robotMessage);
   const token = newToken();
   const service = createServiceClient();
   const { data, error } = await service.rpc("guest_create_listing", { p: parsed.data, p_email: address.data, p_confirm_hash: hash(token) });

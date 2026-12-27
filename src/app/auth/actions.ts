@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { withinLimit } from "@/lib/limit";
 import { safePath } from "@/lib/paths";
+import { robotMessage } from "@/lib/robot";
 import { afterSignIn } from "@/lib/sign-in";
 import { createClient } from "@/lib/supabase";
 import { site } from "@/lib/site";
@@ -34,6 +35,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      captchaToken: text(form, "robot"),
       data: { display_name: parsed.data.name, age_confirmed: "true" },
       emailRedirectTo: `${site}/auth/callback?next=${encodeURIComponent(safePath(text(form, "till"), "/valkommen"))}`,
     },
@@ -41,6 +43,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   if (error) {
     const messages: Record<string, string> = {
       over_email_send_rate_limit: "För många mejl har skickats just nu. Försök igen om en stund.",
+      captcha_failed: robotMessage,
       weak_password: "Lösenordet är för enkelt. Välj ett längre.",
       email_address_invalid: "E-postadressen går inte att använda.",
       email_address_not_authorized: "Det går inte att skicka mejl till den adressen än.",
@@ -55,7 +58,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const address = text(form, "email").trim();
   if (!email.safeParse(address).success) return { email: address, error: "Skriv en giltig e-postadress." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email: address, password: text(form, "password") });
+  const { error } = await supabase.auth.signInWithPassword({ email: address, password: text(form, "password"), options: { captchaToken: text(form, "robot") } });
   if (error) {
     return {
       email: address,
@@ -65,7 +68,7 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
           ? "Bekräfta din e-post först. Länken finns i mejlet från oss."
           : error.code === "invalid_credentials"
             ? "Fel e-post eller lösenord."
-            : "Det gick inte att logga in. Försök igen om en stund.",
+            : error.code === "captcha_failed" ? robotMessage : "Det gick inte att logga in. Försök igen om en stund.",
     };
   }
   await supabase.rpc("claim_guest_listings");
@@ -98,10 +101,11 @@ export async function confirmLink(form: FormData) {
   redirect(await afterSignIn(supabase, safePath(text(form, "next"), ""), type === "recovery" ? "/nytt-losenord" : "/valkommen"));
 }
 
-export async function resendConfirmation(address: string): Promise<{ message: string }> {
+export async function resendConfirmation(address: string, robot: string): Promise<{ message: string }> {
   if (!email.safeParse(address).success || !(await withinLimit("bekrafta", 5))) return { message: "Vänta en stund och försök igen." };
   const supabase = await createClient();
-  const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { emailRedirectTo: `${site}/auth/callback?next=/valkommen` } });
+  const { error } = await supabase.auth.resend({ type: "signup", email: address, options: { captchaToken: robot, emailRedirectTo: `${site}/auth/callback?next=/valkommen` } });
+  if (error?.code === "captcha_failed") return { message: robotMessage };
   return { message: error?.status === 429 ? "Vi har nyss skickat ett mejl. Vänta en minut och försök igen." : "Skickat. Titta även i skräpposten." };
 }
 

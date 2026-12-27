@@ -5,11 +5,12 @@ const dev = process.env.NODE_ENV === "development";
 const csp = [
   "default-src 'self'",
   // Next lägger in små skript direkt i sidan. All användartext skrivs ut som text, aldrig som kod.
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${dev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}`,
   "font-src 'self'",
   `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} https://tiles.openfreemap.org${dev ? " ws:" : ""}`,
+  "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
