@@ -137,6 +137,48 @@ test("kartan filtrerar och följer med", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Ta bort Valt område på kartan" })).toBeVisible();
 });
 
+test.describe("på mobilen", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("listan går att söka, filtrera och bläddra i, och byta till kartan", async ({ page }) => {
+    await page.goto("/sok");
+    const views = page.getByRole("group", { name: "Visa som" });
+    const map = page.locator(".maplibregl-canvas");
+    await expect(map).toBeVisible({ timeout: 20_000 });
+    await views.getByRole("button", { name: "Lista" }).click();
+    await expect(page).toHaveURL(/vy=lista/);
+    await expect(map).toHaveCount(0);
+
+    await page.getByLabel("Sökord").fill("soffa");
+    await page.getByLabel("Sökord").press("Enter");
+    await expect(page).toHaveURL(/q=soffa.*vy=lista/);
+    await expect(page.getByRole("article").first()).toContainText(/soffa/i);
+    await page.goto("/sok?vy=lista");
+
+    // Den som går tillbaka från en annons ska hamna där den var, även långt ner.
+    await page.getByRole("button", { name: "Visa fler" }).click();
+    const deep = page.getByRole("article").nth(45);
+    await deep.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
+    await deep.getByRole("link").click();
+    await page.waitForURL(/\/(uppdrag|erbjuds)\//);
+    await page.goBack();
+    await expect(deep).toBeInViewport();
+    expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(200);
+
+    // Långt ner i listan finns knapparna kvar.
+    await page.getByRole("button", { name: "Filter" }).last().click();
+    await page.getByRole("dialog").getByText("Timpris").click();
+    await page.getByRole("button", { name: "Visa annonser" }).click();
+    await expect(page).toHaveURL(/ersattning=hourly.*vy=lista/);
+    await expect(page.getByRole("article").first()).toContainText("kr/tim");
+    await expect(page.getByRole("article").first()).toBeInViewport();
+    await page.getByRole("article").nth(8).scrollIntoViewIfNeeded();
+    await page.getByRole("button", { name: "Visa karta" }).click();
+    await expect(map).toBeVisible({ timeout: 20_000 });
+    await expect(page).toHaveURL(/ersattning=hourly$/);
+  });
+});
+
 test("ingen sida går att rulla i sidled", async ({ page }) => {
   test.setTimeout(150_000);
   await signIn(page);
@@ -144,7 +186,7 @@ test("ingen sida går att rulla i sidled", async ({ page }) => {
   const listing = await page.getByRole("article").first().getByRole("link").getAttribute("href");
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/", "/smajobb", "/tjana-extra-pengar", "/sok", "/skapa", "/mina-annonser", "/konto", "/meddelanden", "/mina-intressen", "/aviseringar", "/sakerhet", "/sparade", "/valkommen", listing!]) {
+    for (const path of ["/", "/smajobb", "/tjana-extra-pengar", "/sok", "/sok?vy=lista", "/skapa", "/mina-annonser", "/konto", "/meddelanden", "/mina-intressen", "/aviseringar", "/sakerhet", "/sparade", "/valkommen", listing!]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} i ${width} px`).toBeLessThanOrEqual(0);
     }

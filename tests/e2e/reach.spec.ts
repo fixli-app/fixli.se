@@ -136,6 +136,8 @@ test("sidan om småjobb går att hitta för sökmotorer, och filmen finns", asyn
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Småjobb nära dig" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Småjobb nära dig");
+  // Sökmotorer läser sidan från början, inte efter ett klick inifrån Fixli.
+  await page.reload();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/smajobb$/);
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
@@ -151,6 +153,8 @@ test("sidan om att tjäna extra går att hitta och leder till uppdrag och skatte
   await page.goto("/");
   await page.getByRole("contentinfo").getByRole("link", { name: "Tjäna extra pengar" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tjäna extra pengar genom att hjälpa andra");
+  // Sökmotorer läser sidan från början, inte efter ett klick inifrån Fixli.
+  await page.reload();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tjana-extra-pengar$/);
   const article = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)["@graph"][0];
   expect(article["@type"]).toBe("Article");
