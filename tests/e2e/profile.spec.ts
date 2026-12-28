@@ -43,7 +43,11 @@ test("introduktionen, profilbild med granskning och tidigare jobb", async ({ bro
     await item.getByRole("button", { name: "Godkänn" }).click();
     await expect(boss.getByText(title)).toHaveCount(before - 1);
   }
-  const guest = await browser.newPage();
+  // Utan inloggning visas ingen profil. Inloggade ser de godkända bilderna.
+  const stranger = await browser.newPage();
+  await stranger.goto(page.url());
+  await stranger.waitForURL("**/logga-in?till=**");
+  const guest = await person(browser, "demo@fixli.se");
   await guest.goto(page.url());
   const avatar = guest.locator("header img[src*='/media/']").first();
   const file = await guest.request.get((await avatar.getAttribute("src"))!);

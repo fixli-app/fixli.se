@@ -192,6 +192,22 @@ export function listingHref(
   return `/${l.kind === "seek" ? "uppdrag" : "erbjuds"}/${category}/${l.city_slug}/${l.slug}-${l.short_id}`;
 }
 
+// Rubriken med ort, för sidan och sökmotorerna. Står orten redan där skrivs den inte en gång till.
+export function placedTitle(title: string, city: string) {
+  const text = title.trim().replace(/[.!?,;:]+$/, "");
+  const mentioned = new RegExp(`(?<!\\p{L})${city.replace(/[^\p{L}\p{N} ]/gu, "\\$&")}(?!\\p{L})`, "iu").test(text);
+  return mentioned ? text : `${text} i ${city}`;
+}
+// Tjänsten läggs till när den får plats, så att två likadana rubriker ändå skiljer sig åt.
+export function searchTitle(title: string, city: string, category?: string) {
+  const text = placedTitle(title, city);
+  return category && text.length + category.length < 55 && !text.toLowerCase().includes(category.toLowerCase()) ? `${text} | ${category}` : text;
+}
+export function shorten(text: string, length: number) {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length <= length ? flat : `${flat.slice(0, length - 1).replace(/\s+\S*$/, "").replace(/[.,;:-]+$/, "")}…`;
+}
+
 export function mainCategory(categories: Category[], id: number | null) {
   const own = categories.find((c) => c.id === id);
   return own?.parent_id ? categories.find((c) => c.id === own.parent_id) : own;

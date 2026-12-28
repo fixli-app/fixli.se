@@ -14,9 +14,17 @@ export type ListingDetail = Omit<ListingSummary, "excerpt" | "distance_m" | "ima
   updated_at: string;
   is_owner: boolean;
   taken: boolean;
+  // Saknas för den som är utloggad. Då finns bara poster, utan namn.
   owner: Person | null;
+  poster: { rating: number | null; reviews: number; reply_minutes: number | null } | null;
+  indexable: boolean;
   my_interest: Interest["status"] | null;
   channels: ("phone" | "email" | "other" | "address")[];
+};
+
+// Ett avslutat uppdrag, rensat från allt som pekar ut någon.
+export type Example = Pick<ListingSummary, "short_id" | "slug" | "kind" | "title" | "category_id" | "price_type" | "price_amount" | "city" | "city_slug"> & {
+  description: string; ended_month: string; indexable: boolean;
 };
 
 export type OwnListing = {
@@ -101,6 +109,13 @@ export async function getTaken(shortId: string): Promise<{ category: string; cit
   const { data } = await supabase.rpc("listing_state", { p_short_id: shortId });
   return data?.state === "taken" ? data : null;
 }
+
+export const getExample = cache(async (shortId: string): Promise<Example | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_example", { p_short_id: shortId });
+  if (error) throw new Error(`Exempel: ${error.message}`);
+  return data;
+});
 
 export const getListing = cache(async (shortId: string): Promise<ListingDetail | null> => {
   const supabase = await createClient();

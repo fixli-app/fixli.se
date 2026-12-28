@@ -12,6 +12,7 @@ import {
   mainCategory, PRICE_TYPES, priceLabel, slugify, suggestCategories, TIMINGS, timingLabel, todayInSweden,
   type Category, type Kind, type OwnImage, type Place, type PriceType, type Timing,
 } from "@/lib/shared";
+import { contactInText, hasContact } from "@/lib/contact-text";
 import { understand } from "@/lib/understand";
 import type { OwnListing } from "@/lib/listings";
 import { ImagePicker, type Picked } from "@/components/image-picker";
@@ -70,13 +71,14 @@ function readDraft(initial: OwnListing | null, email: string, text: string, cate
 
 function problem(d: Draft, step: number): string {
   switch (step) {
-    case 0: return !d.kind ? "Välj om du söker eller erbjuder hjälp." : d.title.trim().length < 5 ? "Skriv en rubrik med minst fem tecken." : "";
+    case 0: return !d.kind ? "Välj om du söker eller erbjuder hjälp." : d.title.trim().length < 5 ? "Skriv en rubrik med minst fem tecken." : hasContact(d.title) ? contactInText : "";
     case 1: return d.category_id ? "" : "Välj en kategori.";
-    case 2: return d.description.trim().length < 20 ? "Berätta lite mer, minst 20 tecken." : "";
+    case 2: return d.description.trim().length < 20 ? "Berätta lite mer, minst 20 tecken." : hasContact(d.description) ? contactInText : "";
     case 4:
       if ((d.price_type === "fixed" || d.price_type === "hourly") && !d.price_amount) return "Skriv ett belopp i kronor.";
-      return d.price_type === "swap" && !d.swap_offer.trim() ? "Berätta vad du vill byta med." : "";
-    case 5: return d.timing === "date" && !d.starts_on ? "Välj ett datum." : "";
+      if (d.price_type !== "swap") return "";
+      return !d.swap_offer.trim() ? "Berätta vad du vill byta med." : hasContact(d.swap_offer) ? contactInText : "";
+    case 5: return d.timing === "date" && !d.starts_on ? "Välj ett datum." : d.timing === "recurring" && hasContact(d.recurrence) ? contactInText : "";
     case 6: return d.lat === null || !d.city ? "Välj en plats i listan eller på kartan." : "";
     case 7:
       if (d.show_phone && d.phone.replace(/\D/g, "").length < 7) return "Kontrollera telefonnumret.";

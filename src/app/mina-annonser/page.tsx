@@ -85,7 +85,8 @@ export default async function MyListings() {
                 {ongoing.map((i) => (
                   <div key={i.id} className="mt-4 space-y-3 border-t border-line pt-4"><p className="font-semibold">{personName(i.other)} är vald. Andra ser bara att uppdraget pågår.</p><InterestActions interest={i} /></div>
                 ))}
-                {!ended && !ongoing.length && <div className="mt-4 border-t border-line pt-4"><StatusActions id={row.id} status={row.status} /></div>}
+                {row.status === "completed" && row.kind === "seek" && row.review_state === "clear" && <p className="mt-3 text-sm text-muted">Visas som anonymt exempel i sex månader, utan ditt namn, dina bilder och kontaktuppgifter. Ta bort annonsen om du inte vill det.</p>}
+                {row.status !== "hidden" && !ongoing.length && <div className="mt-4 border-t border-line pt-4"><StatusActions id={row.id} status={row.status} /></div>}
               </li>
             );
           })}

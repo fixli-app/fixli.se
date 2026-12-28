@@ -10,21 +10,23 @@ import { ReportButton } from "@/components/social";
 import { StaffTools } from "@/components/staff-tools";
 import { getCategories } from "@/lib/listings";
 import { formatDate, hasAvailability, replyLabel } from "@/lib/shared";
-import { getProfile, getProfileListings } from "@/lib/social";
+import { getProfile, getProfileListings, requireUser } from "@/lib/social";
 import { getUser } from "@/lib/supabase";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!(await getUser())) return { title: "Profil", robots: { index: false } };
   const profile = await getProfile((await params).id);
   return { title: profile ? `${profile.display_name} på Fixli` : "Profilen finns inte", robots: { index: false } };
 }
 
 export default async function ProfilePage({ params }: Props) {
   const { id } = await params;
+  const user = await requireUser(`/profil/${id}`, { complete: false });
   const profile = await getProfile(id);
   if (!profile) notFound();
-  const [listings, categories, user] = await Promise.all([getProfileListings(id), getCategories(), getUser()]);
+  const [listings, categories] = await Promise.all([getProfileListings(id), getCategories()]);
   const since = new Date(profile.created_at).toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
   const reply = replyLabel(profile.reply_minutes);
   return (
@@ -44,9 +46,9 @@ export default async function ProfilePage({ params }: Props) {
             </p>
           )}
         </div>
-        {user?.id === id ? <Link href="/konto" className="btn-quiet"><Pencil size={18} aria-hidden /> Redigera</Link> : user && <ReportButton type="profile" target={id} />}
+        {user.id === id ? <Link href="/konto" className="btn-quiet"><Pencil size={18} aria-hidden /> Redigera</Link> : <ReportButton type="profile" target={id} />}
       </header>
-      {user && user.id !== id && <StaffTools choices={[{ type: "profile", id, action: "suspend" }]} />}
+      {user.id !== id && <StaffTools choices={[{ type: "profile", id, action: "suspend" }]} />}
 
       {(profile.bio || profile.skills.length > 0 || hasAvailability(profile.availability)) && (
         <div className="mt-8 grid items-start gap-8 md:grid-cols-[1fr_24rem]">
@@ -73,7 +75,7 @@ export default async function ProfilePage({ params }: Props) {
               <li key={r.id} className="rounded-2xl border border-line bg-surface p-5">
                 <Stars value={r.rating} />
                 {r.body && <p className="mt-2 whitespace-pre-line break-words">{r.body}</p>}
-                <p className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted"><span>{r.author ?? "Borttaget konto"}, {formatDate(r.published_at)}</span>{user && <ReportButton type="review" target={r.id} small className="inline-flex min-h-6 cursor-pointer items-center gap-1 text-xs hover:text-ink hover:underline" />}</p>
+                <p className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted"><span>{r.author ?? "Borttaget konto"}, {formatDate(r.published_at)}</span><ReportButton type="review" target={r.id} small className="inline-flex min-h-6 cursor-pointer items-center gap-1 text-xs hover:text-ink hover:underline" /></p>
               </li>
             ))}
           </ul>

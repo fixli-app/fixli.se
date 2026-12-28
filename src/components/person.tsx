@@ -20,7 +20,7 @@ export function Stars({ value, size = 18 }: { value: number; size?: number }) {
   );
 }
 
-export function Rating({ person }: { person: Person }) {
+export function Rating({ person }: { person: Pick<Person, "rating" | "reviews"> }) {
   if (person.rating === null) return <span className="text-sm text-muted">Inga omdömen än</span>;
   return (
     <span className="inline-flex items-center gap-1 text-sm">

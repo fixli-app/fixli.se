@@ -103,10 +103,18 @@ test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, requ
   expect(pages).toContain("/flytt-transport/stockholm</loc>");
   expect(pages).not.toContain("/orter/kiruna<");
   const listings = await (await request.get("/sitemap/1.xml")).text();
+  // På en ort utan grannannonser leder sidan ändå vidare till liknande uppdrag.
+  await page.goto(new URL(/<loc>([^<]+\/uppdrag\/[^<]+\/visby\/[^<]+)</.exec(listings)![1]!).pathname);
+  await expect(page.getByRole("heading", { name: /^Liknande annonser/ })).toBeVisible();
   const first = /<loc>([^<]+)<\/loc>/.exec(listings)![1]!;
   const share = await request.get(`/api/delning/${first.slice(-8)}`);
   expect(share.headers()["content-type"]).toBe("image/png");
   await page.goto(first);
+  // Långa annonser får synas, och länkar till ortens och kategorins egna sidor.
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  for (const link of await page.getByRole("navigation", { name: "Brödsmulor" }).getByRole("link").all()) {
+    expect((await request.get((await link.getAttribute("href"))!)).status()).toBe(200);
+  }
   for (const json of await page.locator('script[type="application/ld+json"]').allTextContents()) {
     expect(["BreadcrumbList", "Service"]).toContain(JSON.parse(json)["@type"]);
   }

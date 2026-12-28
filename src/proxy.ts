@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
   );
   await supabase.auth.getClaims();
 
-  // Avslutade annonser svarar 410, vilket en vanlig sida inte kan göra.
+  // Borttagna annonser svarar 410, vilket en vanlig sida inte kan göra. Avslutade uppdrag visas som exempel i sex månader först.
   const shortId = /^\/(?:uppdrag|erbjuds)\/[^/]+\/[^/]+\/(?:[^/]*-)?([a-z0-9]{8})$/.exec(pathname)?.[1];
   if (shortId) {
     const { data } = await supabase.rpc("listing_state", { p_short_id: shortId });

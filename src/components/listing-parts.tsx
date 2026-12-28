@@ -71,7 +71,7 @@ export function ContactBox({ id, name, available, signedIn, path }: {
       ) : (
         <>
           <Link href={`/logga-in?till=${encodeURIComponent(path)}`} className="btn w-full"><LogIn size={20} aria-hidden /> Logga in för att kontakta</Link>
-          <p className="mt-3 text-sm text-muted">Kontaktuppgifter visas bara för den som har ett konto med bekräftad e-post.</p>
+          <p className="mt-3 text-sm text-muted">Namn och kontaktuppgifter visas bara för den som är inloggad.</p>
         </>
       )}
       <p role="alert" className="mt-3 font-semibold text-danger empty:hidden">{error}</p>

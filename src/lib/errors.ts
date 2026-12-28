@@ -1,4 +1,7 @@
+import { contactInText } from "./contact-text";
+
 const messages: Record<string, string> = {
+  contact_in_text: contactInText,
   content_blocked: "Texten bryter mot våra regler. Ändra den och försök igen.",
   incomplete: "Något saknas i annonsen.",
   not_signed_in: "Du behöver logga in först.",

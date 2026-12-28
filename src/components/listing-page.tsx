@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Banknote, CalendarDays, ChevronRight, Clock3, Flag, MapPin, Pencil, TriangleAlert, Zap } from "lucide-react";
+import { Banknote, CalendarDays, Clock3, Flag, MapPin, Pencil, TriangleAlert, UserRound, Zap } from "lucide-react";
+import { ExamplePage } from "@/components/example-page";
+import { Crumbs, MoreLinks } from "@/components/listing-links";
 import { KindBadge, ListingCard, OngoingBadge } from "@/components/listing-card";
 import { AvailabilityGrid } from "@/components/availability";
 import { SaveButton } from "@/components/favorites";
 import { Gallery } from "@/components/gallery";
-import { PersonLine } from "@/components/person";
+import { PersonLine, Rating } from "@/components/person";
 import { ListingReply, ReportButton } from "@/components/social";
 import { StaffTools } from "@/components/staff-tools";
 import { AreaMap, ContactBox, ShareButton } from "@/components/listing-parts";
-import { getCategories, getListing, getTaken, searchListings } from "@/lib/listings";
+import { getCategories, getExample, getListing, getTaken, searchListings } from "@/lib/listings";
 import {
-  ageLabel, formatDate, hasAvailability, listingHref, mainCategory, PRICE_TYPES, priceLabel, replyLabel, searchHref, timingLabel, TIMINGS,
+  ageLabel, formatDate, hasAvailability, KINDS, listingHref, mainCategory, placedTitle, PRICE_TYPES, priceLabel, replyLabel, searchHref, searchTitle, shorten, timingLabel, TIMINGS,
 } from "@/lib/shared";
 import { getProfile } from "@/lib/social";
 import { getUser } from "@/lib/supabase";
@@ -25,6 +27,10 @@ const shortIdOf = async (params: ListingParams) => /(?:^|-)([a-z0-9]{8})$/.exec(
 async function load(params: ListingParams) {
   const shortId = await shortIdOf(params);
   return shortId ? getListing(shortId) : null;
+}
+async function loadExample(params: ListingParams) {
+  const shortId = await shortIdOf(params);
+  return shortId ? getExample(shortId) : null;
 }
 async function loadTaken(params: ListingParams) {
   const shortId = await shortIdOf(params);
@@ -48,18 +54,30 @@ async function TakenPage({ category, city }: { category: string; city: string })
 }
 
 export async function listingMetadata(params: ListingParams): Promise<Metadata> {
-  const listing = await load(params);
-  if (!listing) return { title: (await loadTaken(params)) ? "Uppdraget pågår" : "Annonsen finns inte", robots: { index: false } };
-  const categories = await getCategories();
-  const description = `${priceLabel(listing)} i ${listing.city}. ${listing.description}`.replace(/\s+/g, " ").slice(0, 155);
+  const [listing, categories] = await Promise.all([load(params), getCategories()]);
+  const serviceOf = (id: number | null) => categories.find((c) => c.id === id)?.name;
+  if (!listing) {
+    const example = await loadExample(params);
+    if (!example) return { title: (await loadTaken(params)) ? "Uppdraget pågår" : "Annonsen finns inte", robots: { index: false } };
+    const title = `Avslutat: ${searchTitle(example.title, example.city, serviceOf(example.category_id))}`;
+    const description = shorten(`Avslutat uppdrag i ${example.city}: ${serviceOf(example.category_id)}, ${priceLabel(example)}. ${example.description}`, 155);
+    const url = listingHref(example, categories);
+    return {
+      title, description, alternates: { canonical: url }, robots: example.indexable ? undefined : { index: false },
+      openGraph: { type: "website", locale: "sv_SE", siteName: "Fixli", title, description, url, images: [{ url: `/api/delning/${example.short_id}`, width: 1200, height: 630, alt: example.title }] },
+      twitter: { card: "summary_large_image" },
+    };
+  }
+  const description = shorten(`${KINDS[listing.kind]} i ${listing.city}: ${serviceOf(listing.category_id)}, ${priceLabel(listing)}. ${listing.description}`, 155);
   const url = listingHref(listing, categories);
   const image = { url: `/api/delning/${listing.short_id}`, width: 1200, height: 630, alt: listing.title };
   const live = listing.status === "published" && listing.review_state === "clear";
   return {
-    title: `${listing.title} i ${listing.city}`,
+    title: searchTitle(listing.title, listing.city, serviceOf(listing.category_id)),
     description,
     alternates: { canonical: url },
-    robots: live && !listing.taken ? undefined : { index: false },
+    // Korta annonser säger för lite för att vara till nytta i en sökmotor.
+    robots: live && !listing.taken && listing.indexable ? undefined : { index: false },
     openGraph: { type: "website", locale: "sv_SE", siteName: "Fixli", title: listing.title, description, url, images: [image] },
     twitter: { card: "summary_large_image" },
   };
@@ -68,6 +86,15 @@ export async function listingMetadata(params: ListingParams): Promise<Metadata> 
 export async function ListingPage({ params, base }: { params: ListingParams; base: "uppdrag" | "erbjuds" }) {
   const listing = await load(params);
   if (!listing) {
+    const example = await loadExample(params);
+    if (example) {
+      const categories = await getCategories();
+      const path = listingHref(example, categories);
+      const { kategori, ort, annons } = await params;
+      // Rubriken kan ha bytts ut, och då stämmer inte den gamla adressen.
+      if (path !== `/${base}/${kategori}/${ort}/${annons}`) permanentRedirect(path);
+      return <ExamplePage example={example} categories={categories} />;
+    }
     const taken = await loadTaken(params);
     if (!taken) notFound();
     return <TakenPage {...taken} />;
@@ -79,7 +106,7 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
   const category = categories.find((c) => c.id === listing.category_id);
   const main = mainCategory(categories, listing.category_id);
   const profile = listing.owner && await getProfile(listing.owner.id);
-  const reply = replyLabel(profile?.reply_minutes ?? null);
+  const reply = replyLabel(profile?.reply_minutes ?? listing.poster?.reply_minutes ?? null);
   const photos = listing.images.filter((i) => i.path && i.state === "clear");
   const typ = listing.kind === "seek" ? "soker" : "erbjuder";
   const opposite = listing.kind === "seek" ? "erbjuder" : "soker";
@@ -88,21 +115,12 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
     searchListings({ ...near, typ }, categories, 5),
     searchListings({ ...near, typ: opposite }, categories, 4),
   ]);
-  const others = similar.listings.filter((l) => l.id !== listing.id).slice(0, 4);
+  const near50 = similar.listings.filter((l) => l.id !== listing.id).slice(0, 4);
+  // Finns inget i närheten visas liknande från resten av landet, så att varje sida leder vidare.
+  const others = near50.length ? near50 : (await searchListings({ typ, kategori: near.kategori }, categories, 5)).listings.filter((l) => l.id !== listing.id).slice(0, 4);
 
-  const crumbs = [
-    { name: "Annonser", href: "/sok" },
-    ...(main ? [{ name: main.name, href: searchHref({ kategori: [main.slug] }) }] : []),
-    { name: listing.city, href: searchHref({ plats: listing.city, kategori: main ? [main.slug] : [] }) },
-  ];
   const live = listing.status === "published" && listing.review_state === "clear";
-  const data: object[] = [{
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [...crumbs, { name: listing.title, href: path }].map((c, i) => ({
-      "@type": "ListItem", position: i + 1, name: c.name, item: site + c.href,
-    })),
-  }];
+  const data: object[] = [];
   if (live && listing.kind === "offer") {
     data.push({
       "@context": "https://schema.org",
@@ -127,21 +145,14 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
       {data.map((item, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(item).replaceAll("<", "\\u003c") }} />
       ))}
-      <nav aria-label="Brödsmulor">
-        <ol className="flex flex-wrap items-center gap-1 text-sm text-muted">
-          {crumbs.map((crumb, i) => (
-            <li key={crumb.href} className="flex items-center gap-1">
-              {i > 0 && <ChevronRight size={14} aria-hidden />}
-              <Link href={crumb.href} className="py-1.5 hover:text-ink hover:underline">{crumb.name}</Link>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <Crumbs main={main} city={listing.city} citySlug={listing.city_slug} title={listing.title} path={path} />
 
       {!live && (
         <p role="status" className="mt-4 flex items-center gap-3 rounded-2xl bg-seek-tint p-4 font-semibold">
           <TriangleAlert aria-hidden className="shrink-0 text-seek" />
-          {listing.review_state === "pending" ? "Annonsen granskas och syns bara för dig tills den är godkänd." : "Annonsen är inte publicerad. Bara du kan se den."}
+          {listing.review_state === "pending" ? "Annonsen granskas och syns bara för dig tills den är godkänd."
+            : listing.kind === "seek" && ["completed", "expired"].includes(listing.status) ? "Uppdraget är avslutat. Andra ser ett anonymt exempel, utan ditt namn, dina bilder och kontaktuppgifter."
+            : "Annonsen är inte publicerad. Bara du kan se den."}
         </p>
       )}
 
@@ -163,7 +174,7 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
             {listing.urgent && <span className="flex items-center gap-1 text-sm font-bold text-seek"><Zap size={16} aria-hidden fill="currentColor" /> Brådskande</span>}
             {listing.published_at && <time dateTime={listing.published_at} className="text-sm text-muted">{ageLabel(listing.published_at)}</time>}
           </div>
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">{listing.title}</h1>
+          <h1 className="mt-3 text-3xl font-extrabold leading-tight sm:text-4xl">{placedTitle(listing.title, listing.city)}</h1>
 
           <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-3">
             {facts.map(({ Icon, label, value, note }) => (
@@ -198,7 +209,12 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
 
         <aside id="kontakt" className="panel scroll-mt-24 lg:sticky lg:top-24">
           <p className="text-3xl font-extrabold">{priceLabel(listing)}</p>
-          <div className="my-5 border-y border-line py-4"><PersonLine person={listing.owner} missing="Privatperson utan konto" />
+          <div className="my-5 border-y border-line py-4">{listing.poster && !user ? (
+              <div className="flex items-center gap-3">
+                <span className="grid size-12 shrink-0 place-items-center rounded-full bg-tint text-primary"><UserRound size={24} aria-hidden /></span>
+                <div><p className="font-bold">Privatperson i {listing.city}</p><Rating person={listing.poster} /></div>
+              </div>
+            ) : <PersonLine person={listing.owner} missing="Privatperson utan konto" />}
             {reply && <p className="mt-3 flex items-center gap-2 text-sm text-muted"><Clock3 size={16} aria-hidden /> {reply}</p>}
           </div>
           {listing.is_owner ? (
@@ -234,19 +250,20 @@ export async function ListingPage({ params, base }: { params: ListingParams; bas
       )}
 
       {[
-        { title: listing.kind === "seek" ? "De här kan hjälpa till i närheten" : "De här söker hjälp i närheten", list: matches.listings, typ: opposite as "soker" | "erbjuder" },
-        { title: "Liknande annonser", list: others, typ: typ as "soker" | "erbjuder" },
+        { title: listing.kind === "seek" ? "De här kan hjälpa till i närheten" : "De här söker hjälp i närheten", list: matches.listings, typ: opposite as "soker" | "erbjuder", wide: false },
+        { title: near50.length ? "Liknande annonser" : "Liknande annonser på andra orter", list: others, typ: typ as "soker" | "erbjuder", wide: !near50.length },
       ].filter((s) => s.list.length > 0).map((section) => (
         <section key={section.title} className="mt-14">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
             <h2 className="text-2xl font-bold">{section.title}</h2>
-            <Link href={searchHref({ typ: section.typ, plats: listing.city, radie: 50, kategori: main ? [main.slug] : [] })} className="link">Visa på kartan</Link>
+            <Link href={searchHref({ typ: section.typ, ...(!section.wide && { plats: listing.city, radie: 50 }), kategori: main ? [main.slug] : [] })} className="link">Visa på kartan</Link>
           </div>
           <ul className="grid gap-4 md:grid-cols-2">
             {section.list.map((item) => <li key={item.id}><ListingCard listing={item} categories={categories} /></li>)}
           </ul>
         </section>
       ))}
+      <MoreLinks main={main} city={listing.city} citySlug={listing.city_slug} />
     </div>
   );
 }

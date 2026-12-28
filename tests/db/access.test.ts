@@ -51,8 +51,8 @@ describe("åtkomst", () => {
   });
 
   it("låter utloggade läsa annonsen men inget skyddat", async () => {
-    expect(await db.anon("select title from public.listings")).toHaveLength(1);
-    for (const table of ["listing_contacts", "listing_private", "messages", "guest_tokens", "filter_terms", "reports"]) {
+    expect(await db.anon("select title from public.search_listings()")).toHaveLength(1);
+    for (const table of ["listings", "listing_images", "profiles", "reviews", "listing_contacts", "listing_private", "messages", "guest_tokens", "filter_terms", "reports"]) {
       await expect(db.anon(`select * from public.${table}`), table).rejects.toThrow(/permission denied/);
     }
     await expect(db.anon("select public.get_listing_contacts($1)", [listing])).rejects.toThrow(/permission denied/);
@@ -151,7 +151,7 @@ describe("annonser", () => {
 
   it("döljer tvetydig text tills den godkänts", async () => {
     const l = await publish(outsider, { description: "Jag vill bli av med ett gammalt vapen från vinden." });
-    expect(await db.anon("select 1 from public.listings where id = $1", [l.id])).toEqual([]);
+    expect(await db.anon("select 1 from public.search_listings() where id = $1", [l.id])).toEqual([]);
     await db.as(outsider, "select public.set_listing_status($1, 'remove')", [l.id]);
   });
 
@@ -185,7 +185,7 @@ describe("gästflöde", () => {
     const guest = json({ ...base, title: "Gäst behöver bärhjälp", category_id: cat!.id });
     const [made] = await db.server("select public.guest_create_listing($1, 'Cecilia@example.com', $2) as r", [guest, hash("a")]);
     const { id, short_id } = made!.r;
-    const visible = async () => (await db.anon("select 1 from public.listings where id = $1", [id])).length;
+    const visible = async () => (await db.anon("select 1 from public.search_listings() where id = $1", [id])).length;
     expect(await visible()).toBe(0);
     await db.server("select public.guest_confirm($1, $2)", [hash("a"), hash("b")]);
     expect(await visible()).toBe(1);
@@ -196,7 +196,7 @@ describe("gästflöde", () => {
     await db.server("select public.guest_set_status($1, 'complete')", [hash("d")]);
     expect(await visible()).toBe(0);
     const [state] = await db.anon("select public.listing_state($1) as s", [short_id]);
-    expect(state!.s.state).toBe("gone");
+    expect(state!.s.state).toBe("ended");
     const [claimed] = await db.as(outsider, "select public.claim_guest_listings() as n");
     expect(claimed!.n).toBe(1);
   });
@@ -221,9 +221,9 @@ describe("intresse, chatt och omdömen", () => {
     await db.as(owner, "select public.confirm_done($1)", [interest]);
     await db.as(helper, "select public.confirm_done($1)", [interest]);
     await db.as(owner, review, [interest]);
-    expect(await db.anon("select 1 from public.reviews")).toHaveLength(0);
+    expect(await db.as(outsider, "select 1 from public.reviews")).toHaveLength(0);
     await db.as(helper, review, [interest]);
-    expect(await db.anon("select 1 from public.reviews")).toHaveLength(2);
+    expect(await db.as(outsider, "select 1 from public.reviews")).toHaveLength(2);
 
     const [inbox] = await db.as(helper, "select public.my_conversations() as c");
     expect(inbox!.c).toMatchObject([{ id: chat, unread: 1, other: { display_name: "Anna", rating: 5, reviews: 1 } }]);
@@ -237,7 +237,7 @@ describe("intresse, chatt och omdömen", () => {
     await db.as(helper, "select public.mark_conversation_read($1)", [chat]);
     const [unread] = await db.as(helper, "select public.unread_counts() as c");
     expect(unread!.c.messages).toBe(0);
-    const [profile] = await db.anon("select public.get_profile($1) as p", [owner]);
+    const [profile] = await db.as(outsider, "select public.get_profile($1) as p", [owner]);
     expect(profile!.p).toMatchObject({ display_name: "Anna", latest: [{ rating: 5, author: "Bertil" }] });
     expect(JSON.stringify(profile!.p)).not.toContain("confirmed");
     await db.as(helper, "insert into public.user_blocks (blocker_id, blocked_id) values ($1, $2)", [helper, owner]);
@@ -248,12 +248,12 @@ describe("intresse, chatt och omdömen", () => {
 describe("underhåll", () => {
   it("låter annonser gå ut och kör alla schemalagda jobb", async () => {
     await db.admin("update public.listings set expires_at = now() - interval '1 minute' where id = $1", [listing]);
-    expect(await db.anon("select 1 from public.listings where id = $1", [listing])).toEqual([]);
+    expect(await db.anon("select 1 from public.search_listings() where id = $1", [listing])).toEqual([]);
     for (const job of ["expire_listings", "remind_owners", "publish_reviews", "purge_old_data"]) {
       await db.admin(`select private.${job}()`);
     }
     const [state] = await db.anon("select public.listing_state($1) as s", [shortId]);
-    expect(state!.s.state).toBe("gone");
+    expect(state!.s.state).toBe("ended");
   });
 
   it("begränsar per nyckel", async () => {

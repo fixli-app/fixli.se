@@ -24,13 +24,13 @@ export function StatusActions({ id, status, guestToken }: { id: string; status: 
       setError(result.ok ? "" : result.error);
     });
   const small = "chip disabled:opacity-60";
-  if (status === "completed" || status === "hidden") return null;
+  if (status === "hidden") return null;
 
   return (
     <div>
       {confirming ? (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Bekräfta">
-          <p className="mr-1 font-semibold">{confirming === "remove" ? "Ta bort annonsen för gott?" : "Är det klart? Annonsen försvinner från kartan."}</p>
+          <p className="mr-1 font-semibold">{confirming === "remove" ? "Ta bort annonsen för gott?" : "Är det klart? Annonsen försvinner från kartan. Ett uppdrag visas sedan som anonymt exempel i sex månader."}</p>
           <button type="button" autoFocus disabled={pending} onClick={() => run(confirming)} className={`${small} !border-primary text-primary`}>{confirming === "remove" ? "Ja, ta bort" : "Ja, det är klart"}</button>
           <button type="button" onClick={() => setConfirming(null)} className={small}>Avbryt</button>
         </div>
@@ -41,7 +41,7 @@ export function StatusActions({ id, status, guestToken }: { id: string; status: 
               <Icon size={17} aria-hidden /> {label}
             </button>
           ))}
-          <Link href={guestToken ? `/hantera/${guestToken}?andra=1` : `/skapa?id=${id}`} className={small}><Pencil size={17} aria-hidden /> Redigera</Link>
+          {status !== "completed" && <Link href={guestToken ? `/hantera/${guestToken}?andra=1` : `/skapa?id=${id}`} className={small}><Pencil size={17} aria-hidden /> Redigera</Link>}
           <button type="button" disabled={pending} onClick={() => setConfirming("remove")} className={small}><Trash2 size={17} aria-hidden /> Ta bort</button>
         </div>
       )}

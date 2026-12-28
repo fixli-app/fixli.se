@@ -18,6 +18,10 @@ test("skapa, visa, kontakta och avsluta en annons", async ({ page, browser }) =>
   await page.getByRole("button", { name: "Flytt & Transport" }).click();
   await page.getByRole("button", { name: "Bärhjälp" }).click();
   await next(page);
+  // Kontaktuppgifter får inte stå i texten som alla kan läsa.
+  await page.getByLabel("Beskrivning").fill("Pianot ska bäras nedför trappan. Ring 070-174 06 99.");
+  await next(page);
+  await expect(page.locator("form [role=alert]")).toContainText("Ta bort telefonnummer");
   await page.getByLabel("Beskrivning").fill("Säljer kokain medan pianot bärs nedför trappan.");
   await next(page);
   await next(page);
@@ -55,7 +59,12 @@ test("skapa, visa, kontakta och avsluta en annons", async ({ page, browser }) =>
   const guest = await browser.newPage();
   const html = await (await guest.goto(url))!.text();
   expect(html).toContain(title);
-  expect(html).not.toMatch(/070-174 06 99|Storgatan/);
+  expect(html).not.toMatch(/070-174 06 99|Storgatan|Signe/);
+  await expect(guest.getByRole("heading", { level: 1 })).toHaveText(`${title} i Örebro`);
+  await expect(guest).toHaveTitle(`${title} i Örebro | Bärhjälp | Fixli`);
+  await expect(guest.getByText("Privatperson i Örebro")).toBeVisible();
+  // Kort text ska inte in i Google.
+  await expect(guest.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expect(guest.getByRole("link", { name: "Logga in för att kontakta" })).toBeVisible();
   await guest.goto(`/sok?q=${encodeURIComponent(title)}`);
   await expect(guest.getByRole("heading", { name: "1 annons" })).toBeVisible();
@@ -65,8 +74,22 @@ test("skapa, visa, kontakta och avsluta en annons", async ({ page, browser }) =>
   await row.getByRole("button", { name: "Klart" }).click();
   await row.getByRole("button", { name: "Ja, det är klart" }).click();
   await expect(row.getByText("Klar", { exact: true })).toBeVisible();
+  // Vem någon är ser bara den som är inloggad.
+  await guest.goto("/profil/00000000-0000-0000-0000-000000000000");
+  await guest.waitForURL("**/logga-in?till=**");
+
+  // Avslutat: kvar som exempel som inte går att svara på, tills ägaren tar bort det.
   const ended = await guest.goto(url);
-  expect(ended!.status()).toBe(410);
+  expect(ended!.status()).toBe(200);
+  expect(await ended!.text()).not.toMatch(/070-174 06 99|Storgatan|Signe/);
+  await expect(guest.getByText("Avslutat", { exact: true }).first()).toBeVisible();
+  await expect(guest.getByRole("link", { name: /Logga in för att kontakta/ })).toHaveCount(0);
+  await expect(guest.getByRole("region", { name: "Liknande uppdrag som är lediga nu" }).getByRole("article").first()).toBeVisible();
+  await expect(row.getByText("Visas som anonymt exempel")).toBeVisible();
+  await row.getByRole("button", { name: "Ta bort" }).click();
+  await row.getByRole("button", { name: "Ja, ta bort" }).click();
+  await expect(row).toHaveCount(0);
+  expect((await guest.goto(url))!.status()).toBe(410);
   await expect(guest.getByRole("heading", { name: "Den här annonsen är avslutad" })).toBeVisible();
 });
 

@@ -39,8 +39,8 @@ describe("profilbilder", () => {
 
   it("visas först när de är godkända, och försvinner från profilen när de tas bort", async () => {
     const { id } = await add(helper, "avatar", `${helper}/a`);
-    const avatar = () => value(db.anon("select public.get_profile($1) ->> 'avatar'", [helper]));
-    expect(await db.anon("select 1 from public.profile_images")).toEqual([]);
+    const avatar = () => value(db.as(outsider, "select public.get_profile($1) ->> 'avatar'", [helper]));
+    expect(await db.as(outsider, "select 1 from public.profile_images")).toEqual([]);
     await db.server("update public.profile_images set media_path = upload_path, review_state = 'clear' where id = $1", [id]);
     expect(await avatar()).toBe(`${helper}/a`);
     await db.as(outsider, "delete from public.profile_images where id = $1", [id]);
@@ -63,7 +63,7 @@ describe("profilbilder", () => {
     expect(queue.content).toMatchObject([{ type: "image", heading: "Bertil, profilbild", path: `${helper}/c` }]);
     await db.server("update public.profile_images set media_path = upload_path, review_state = 'clear' where id = $1", [id]);
     await db.as(boss, "select public.moderate('image', $1, 'reject', 'Visar någon annan')", [id], "aal2");
-    expect(await value(db.anon("select public.get_profile($1) ->> 'avatar'", [helper]))).toBeNull();
+    expect(await value(db.as(outsider, "select public.get_profile($1) ->> 'avatar'", [helper]))).toBeNull();
   });
 });
 
@@ -72,7 +72,7 @@ describe("ledig tid", () => {
     db.as(helper, "select public.update_profile($1)", [JSON.stringify({ availability })]);
   it("tar bara emot kända dagar och tider", async () => {
     await save({ mon: ["evening"], sat: ["morning", "afternoon"] });
-    expect(await value(db.anon("select public.get_profile($1) -> 'availability'", [helper]))).toEqual({ mon: ["evening"], sat: ["morning", "afternoon"] });
+    expect(await value(db.as(outsider, "select public.get_profile($1) -> 'availability'", [helper]))).toEqual({ mon: ["evening"], sat: ["morning", "afternoon"] });
     for (const bad of [{ mon: ["ring 0701234567"] }, { fri: "evening" }, { hej: ["morning"] }, ["mon"]]) {
       await expect(save(bad), JSON.stringify(bad)).rejects.toThrow(/availability_check/);
     }
@@ -118,7 +118,7 @@ describe("spara och fråga igen", () => {
     const saved = await value(db.as(outsider, "select public.my_favorites()"));
     expect(saved.listings.map((l: Row) => l.id)).toEqual([open]);
     expect(saved.ended).toEqual([other]);
-    expect(await value(db.anon("select jsonb_array_length(public.profile_listings($1))", [owner]))).toBe(1);
+    expect(await value(db.as(outsider, "select jsonb_array_length(public.profile_listings($1))", [owner]))).toBe(1);
   });
 
   it("låter bara den som jobbat ihop med någon fråga igen", async () => {
@@ -131,7 +131,7 @@ describe("spara och fråga igen", () => {
   });
 
   it("räknar svarstid först efter tre konversationer, och obesvarade drar upp den", async () => {
-    const minutes = () => value(db.anon("select public.get_profile($1) -> 'reply_minutes'", [owner]));
+    const minutes = () => value(db.as(outsider, "select public.get_profile($1) -> 'reply_minutes'", [owner]));
     expect(await minutes()).toBeNull();
     const open = await publish(owner, "Hjälp att bära ett skåp");
     for (const [i, name] of ["Frida", "Gustav", "Hedda"].entries()) {

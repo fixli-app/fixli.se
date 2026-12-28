@@ -267,6 +267,18 @@ for (const [city, lat, lng, amount] of cities) {
   }
 }
 
+// Avslutade uppdrag, som visas som anonyma exempel. Namnen i texten ska vara borta på sidan.
+const finished = await addUser("Nellie", "nellie@example.com", PASSWORD);
+for (const sample of samples.filter((s) => s.kind === "seek" && s.category !== "kattpassning").slice(0, 4)) {
+  const [saved] = await db.as(finished, `select public.save_listing(${literal({
+    ...sample, description: `${sample.description} Fråga efter Nellie när du kommer.`, category_id: slugs.get(sample.category), city: "Kalmar", lat: 56.6634, lng: 16.3568,
+    contact: { phone: "070-174 06 05", show_phone: true },
+  })}) as r`);
+  const { id, slug, short_id } = saved!.r;
+  for (const action of ["publish", "complete"]) await db.as(finished, `select public.set_listing_status('${id}', '${action}')`);
+  console.log(`Avslutat exempel: http://localhost:${APP_PORT}/uppdrag/${sample.category}/kalmar/${slug}-${short_id}`);
+}
+
 // Demokontot får en egen annons med svar, en pågående chatt och ett par omdömen.
 const call = async (user: string, sql: string) => (await db.as(user, `select ${sql} as r`))[0]!.r;
 async function myListing(title: string, description: string, category: string, price: number) {

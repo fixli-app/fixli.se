@@ -20,7 +20,7 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
   }
   if (andra) return <div className="wrap pt-8 lg:pt-12"><ListingFormLoader categories={categories} initial={listing} initialImages={[]} userEmail={null} guestToken={token} /></div>;
   const decision = await getGuestDecision(token);
-  const open = !["completed", "removed", "hidden"].includes(listing.status);
+  const open = !["removed", "hidden"].includes(listing.status);
   return (
     <div className="wrap max-w-3xl pt-8 lg:pt-12">
       {ny && <p role="status" className="mb-6 flex gap-3 rounded-2xl bg-tint p-4 font-semibold"><Check aria-hidden className="shrink-0 text-primary" /> Annonsen är publicerad. Spara adressen till den här sidan, det är så du ändrar annonsen.</p>}
@@ -34,6 +34,7 @@ export default async function ManagePage({ params, searchParams }: { params: Pro
         </div>
       )}
       {open && <StatusActions id={listing.id} status={listing.status} guestToken={token} />}
+      {listing.status === "completed" && listing.kind === "seek" && <p className="mt-4 text-muted">Uppdraget visas som anonymt exempel i sex månader, utan dina bilder och kontaktuppgifter. Ta bort annonsen om du inte vill det.</p>}
       {listing.status === "published" && <p className="mt-6"><Link href={listingHref(listing, categories)} className="link">Visa annonsen</Link></p>}
       <div className="panel mt-10"><h2 className="text-xl font-bold">Vill du kunna chatta och få svar i appen?</h2><p className="mb-5 mt-2 text-muted">Skapa ett konto med samma e-postadress som annonsen, så följer den med dit.</p><Link href="/skapa-konto" className="btn-quiet">Skapa konto</Link></div>
     </div>

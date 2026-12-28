@@ -75,8 +75,10 @@ test("från svar till omdömen mellan två personer", async ({ browser }) => {
     await expect(page.getByRole("button", { name: "Markera som klart" })).toHaveCount(0);
   }
   await expect(helper.getByRole("link", { name: "Lämna omdöme" })).toBeVisible();
-  // Klart från båda håll: borta för alla.
-  expect((await outsider.goto(url))!.status()).toBe(410);
+  // Klart från båda håll: borta från kartan, kvar som anonymt exempel.
+  expect((await outsider.goto(url))!.status()).toBe(200);
+  await expect(outsider.getByText("Avslutat", { exact: true }).first()).toBeVisible();
+  expect(await outsider.locator("main").innerText()).not.toMatch(/Harald|Vera/);
   await owner.goto(nearby);
   await expect(owner.getByText(title)).toHaveCount(0);
   await owner.goBack();
@@ -119,7 +121,7 @@ test("blir det inget av syns uppdraget för alla igen", async ({ browser }) => {
   await row.getByRole("button", { name: "Ja, det blir inget" }).click();
   await expect(row.getByRole("button", { name: "Pausa" })).toBeVisible();
   await guest.reload();
-  await expect(guest.getByRole("heading", { level: 1 })).toHaveText(title);
+  await expect(guest.getByRole("heading", { level: 1 })).toHaveText(`${title} i Örebro`);
 });
 
 test("blockering stoppar chatten åt båda håll", async ({ browser }) => {

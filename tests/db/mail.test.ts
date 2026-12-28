@@ -141,13 +141,19 @@ describe("vad som mejlas", () => {
     expect(state!.s).toMatchObject({ per_day: 100, day: 0, left: 80 });
   });
 
-  it("gallrar bilder först när annonsen varit avslutad länge", async () => {
+  it("gallrar bilder när uppdraget är klart, men väntar om annonsen gått ut eller är rapporterad", async () => {
     const id = await publish(owner, "Hämta en soffa");
     await db.as(owner, "select public.add_listing_image($1, $2)", [id, `${owner}/bild`]);
     const old = () => db.server("select upload_path from public.old_images()");
-    await db.as(owner, "select public.set_listing_status($1, 'complete')", [id]);
+    const gone = [{ upload_path: `${owner}/bild` }];
     expect(await old()).toEqual([]);
-    await db.admin("update public.listings set ended_at = now() - interval '91 days' where id = $1", [id]);
-    expect(await old()).toEqual([{ upload_path: `${owner}/bild` }]);
+    await db.admin("update public.listings set status = 'expired', ended_at = now() - interval '13 days' where id = $1", [id]);
+    expect(await old()).toEqual([]);
+    await db.admin("update public.listings set ended_at = now() - interval '15 days' where id = $1", [id]);
+    expect(await old()).toEqual(gone);
+    await db.as(owner, "select public.set_listing_status($1, 'complete')", [id]);
+    expect(await old()).toEqual(gone);
+    await db.admin("insert into public.reports (target_type, target_id, reason) values ('listing', $1, 'fraud')", [id]);
+    expect(await old()).toEqual([]);
   });
 });

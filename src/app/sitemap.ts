@@ -11,9 +11,9 @@ const SIZE = 5000;
 export const dynamic = "force-dynamic";
 
 const active = (columns: string, options = {}) =>
-  createServiceClient().from("listings").select(columns, options).eq("status", "published").eq("review_state", "clear").is("taken_at", null);
+  createServiceClient().from("listings").select(columns, options).eq("status", "published").eq("review_state", "clear").eq("indexable", true).is("taken_at", null);
 
-// Del 0 är fasta sidor och landningssidor. Resten är annonser, uppdelade i lagom stora filer.
+// Del 0 är fasta sidor, landningssidor och avslutade uppdrag. Resten är annonser, uppdelade i lagom stora filer.
 export async function generateSitemaps() {
   // Körs även när appen byggs, då nyckeln och databasen kan saknas. Antalet räknas om vid varje besök.
   if (!process.env.SUPABASE_SECRET_KEY) return [{ id: 0 }];
@@ -29,6 +29,8 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
     if (error) throw new Error(error.message);
     return (data as unknown as (ListingRef & { updated_at: string })[]).map((l) => ({ url: site + listingHref(l, categories), lastModified: l.updated_at }));
   }
+  const examples = await createServiceClient().rpc("sitemap_examples");
+  if (examples.error) throw new Error(examples.error.message);
   const pages = (key: Parameters<typeof sumBy>[1], url: (c: { category: string; city_slug: string }) => string) =>
     [...sumBy(counts, key).values()].filter((c) => c.n >= limit).map((c) => ({ url: site + url(c), lastModified: c.latest }));
   return [
@@ -43,5 +45,6 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
     ...pages((c) => c.category, (c) => `/${c.category}`),
     ...pages((c) => c.city_slug, (c) => `/orter/${c.city_slug}`),
     ...pages((c) => `${c.category}/${c.city_slug}`, (c) => `/${c.category}/${c.city_slug}`),
+    ...(examples.data as (ListingRef & { ended_at: string })[]).map((e) => ({ url: site + listingHref(e, categories), lastModified: e.ended_at })),
   ];
 }

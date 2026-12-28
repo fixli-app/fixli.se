@@ -43,7 +43,7 @@ describe("pågående uppdrag", () => {
       expect(JSON.stringify(cards)).not.toMatch(/piano|hemlig|777|Anna/i);
       expect(JSON.stringify(cards)).not.toContain(id);
       expect(await rpc(who, "get_listing($1)", [short_id])).toBeNull();
-      expect(await (who ? db.as(who, "select 1 from public.listings where id = $1", [id]) : db.anon("select 1 from public.listings where id = $1", [id]))).toEqual([]);
+      expect(await (who ? db.as(who, "select 1 from public.listings where id = $1", [id]) : db.anon("select 1 from public.search_listings() where id = $1", [id]))).toEqual([]);
     }
     expect((await rpc(null, "listing_state($1)", [short_id])).state).toBe("taken");
     await expect(rpc(second, "get_listing_contacts($1)", [id])).rejects.toThrow("not_found");
