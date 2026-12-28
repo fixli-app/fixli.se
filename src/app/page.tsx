@@ -75,7 +75,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <section className="bg-tint">
         <div className="wrap grid gap-x-10 pt-8 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-[auto_1fr] lg:pt-12">
           <div>
-            <h1 className="text-[2.1rem] font-extrabold leading-[1.08] sm:text-5xl lg:text-[3.4rem]">{user ? `Hej ${profile?.display_name ?? ""}`.trim() : <><span className="block">Skriv vad du behöver.</span> <span className="block">Vi gör annonsen.</span></>}</h1>
+            <h1 className="text-[2.1rem] font-extrabold leading-[1.08] text-primary sm:text-5xl lg:text-[3.4rem]">{user ? `Hej ${profile?.display_name ?? ""}`.trim() : <><span className="block">Skriv vad du behöver.</span> <span className="block">Vi gör annonsen.</span></>}</h1>
             <p className={`mt-3 max-w-xl text-pretty text-lg text-muted ${todos.length ? "max-lg:hidden" : ""}`}>
               {user ? "Vad behöver du hjälp med?" : "Fixli är en gratis anslagstavla där privatpersoner i samma område hjälper varandra med vardagen. Lägg upp en annons eller svara på någon annans."}
             </p>
