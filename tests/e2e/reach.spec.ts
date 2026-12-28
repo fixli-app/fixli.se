@@ -151,6 +151,8 @@ test("sidan om att tjäna extra går att hitta och leder till uppdrag och skatte
   await page.getByRole("link", { name: "Hela guiden om skatt" }).click();
   // Småuppdrag åt andra är inkomst av tjänst, inte hobby.
   await expect(page.getByText("Det räknas inte som hobby")).toBeVisible();
+  await page.getByRole("link", { name: "Så kommer du igång med Frilans Finans" }).click();
+  await expect(page.getByRole("heading", { name: "Slipp pappersarbetet med Frilans Finans" })).toBeInViewport();
 });
 test("informationssidor, hjälp och kontakt fungerar utan cookies", async ({ page, context }) => {
   for (const path of ["om", "regler", "villkor", "integritet", "radera-uppgifter", "cookies", "tjana-pengar-lagligt", "tillganglighet", "sakerhetsbrister"]) {

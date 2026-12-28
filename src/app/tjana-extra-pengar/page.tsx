@@ -68,6 +68,25 @@ const warnings = [
   ["Se upp med lätta jobb hemifrån", "Att få några tusen kronor för att gilla inlägg eller recensera varor är ett känt sätt att lura folk."],
 ];
 
+// Kontrollerat på frilansfinans.se i december 2026. Beloppen kommer från deras kalkylator: ålder 25 till 66 år, 30 procent skatt och 6 procent avgift.
+const agencyBenefits = [
+  ["Inget eget företag", "Du får lön som på ett vanligt jobb. De skickar fakturan och betalar in skatt, moms och avgifter."],
+  ["Försäkring ingår", "Du är försäkrad för olycksfall och om du råkar ha sönder något hos kunden."],
+  ["Kunden kan få rutavdrag", "Vid till exempel städning och trädgårdsarbete betalar kunden bara halva arbetskostnaden. De sköter ansökan."],
+  ["Du betalar bara när du använder det", "Kontot är gratis och utan bindningstid. Avgiften är 4 till 6 procent av det du fakturerar."],
+];
+const agencySteps = [
+  ["Skapa ett gratis konto", "Det gör du i deras app eller på frilansfinans.se."],
+  ["Registrera uppdraget innan du börjar", "Gör det innan du och kunden bestämmer priset, och berätta att fakturan kommer från Frilans Finans. Skatteverket kräver att de är med från början, och då gäller försäkringen säkert."],
+  ["Gör jobbet, de sköter resten", "När kunden är en privatperson får du lönen när fakturan är betald, oftast inom 30 till 40 dagar."],
+];
+const agencyExample = [
+  ["Ditt pris utan moms", "1 000 kr"],
+  ["Kunden betalar med moms", "1 250 kr"],
+  ["Kunden betalar med rutavdrag", "625 kr"],
+  ["Du får på kontot, ungefär", "480 kr"],
+];
+
 export default async function EarnPage() {
   const categories = await getCategories();
   const [{ listings }, { listings: all }] = await Promise.all([searchListings({ typ: "soker" }, categories, 6), searchListings({}, categories)]);
@@ -79,7 +98,7 @@ export default async function EarnPage() {
   }));
   const questions = [
     { q: "Hur mycket kan man tjäna?", a: "Det beror på hur mycket tid du har, vad du kan och hur många som behöver hjälp där du bor. Ni bestämmer priset själva, så titta på liknande annonser innan du föreslår något. Räkna med det som ett tillskott och inte som en lön." },
-    { q: "Behöver jag ett företag eller F-skatt?", a: "Inte om du hjälper till då och då. Gör du det regelbundet och för att gå med vinst kan det räknas som näringsverksamhet, och då behöver du registrera dig. Fixli är till för privatpersoner." },
+    { q: "Behöver jag ett företag eller F-skatt?", a: "Inte om du hjälper till då och då. Gör du det regelbundet och för att gå med vinst kan det räknas som näringsverksamhet, och då behöver du registrera dig. Vill du slippa det kan du fakturera genom ett egenanställningsföretag, till exempel Frilans Finans." },
     { q: "Måste jag skatta för pengarna?", a: <>Ja, om alla dina inkomster tillsammans når Skatteverkets gräns. Den är {incomeLimit}, och lön räknas med. Mer finns i guiden <Link href="/tjana-pengar-lagligt" className="link">Tjäna pengar lagligt</Link>.</> },
     { q: "Vilka jobb får jag inte ta?", a: "Fasta elinstallationer och vissa arbeten med vatten, avlopp och gas kräver behörighet. Ta inte på dig något du inte kan göra säkert." },
     { q: "Kan jag ta uppdrag om jag har a-kassa eller sjukpenning?", a: "Fråga din a-kassa eller Försäkringskassan innan du börjar. Uppdrag kan påverka din ersättning." },
@@ -145,6 +164,25 @@ export default async function EarnPage() {
             <li>Hjälper du en vän utan att begära något tillbaka är det skattefritt.</li>
           </ul>
           <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1"><Link href="/tjana-pengar-lagligt" className="link inline-flex min-h-11 items-center">Hela guiden om skatt</Link><a href={taxLinks.services} target="_blank" rel="noopener" className="link inline-flex min-h-11 items-center">Skatteverket om att sälja tjänster</a></p>
+        </section>
+
+        <section id="frilans-finans" aria-labelledby="frilans-rubrik" className="scroll-mt-24">
+          <h2 id="frilans-rubrik" className="text-2xl font-bold sm:text-3xl">Slipp pappersarbetet med Frilans Finans</h2>
+          <p className="mt-3 max-w-3xl text-lg text-muted">Hjälper du andra ofta, men vill inte starta företag? Då är Frilans Finans ett smidigt val. Du blir anställd hos dem för just det uppdraget, så kallad egenanställning. Du gör jobbet och de tar hand om resten. De har funnits sedan 1999 och är ett auktoriserat egenanställningsföretag.</p>
+          <ul className="mt-7 grid gap-x-10 gap-y-5 md:grid-cols-2">{agencyBenefits.map(([name, text]) => <li key={name}><h3 className="text-lg font-bold">{name}</h3><p className="mt-0.5 text-muted">{text}</p></li>)}</ul>
+          <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
+            <div>
+              <h3 className="text-xl font-bold">Kom igång i tre steg</h3>
+              <Steps steps={agencySteps} level="h4" />
+              <a href="https://www.frilansfinans.se/sa-har-fungerar-det/" target="_blank" rel="noopener" className="btn-quiet mt-7">Läs mer hos Frilans Finans</a>
+            </div>
+            <div className="panel">
+              <h3 className="text-xl font-bold">Så kan det se ut</h3>
+              <dl className="mt-3 divide-y divide-line">{agencyExample.map(([name, amount]) => <div key={name} className="flex items-baseline justify-between gap-4 py-3"><dt className="text-muted">{name}</dt><dd className="shrink-0 font-bold">{amount}</dd></div>)}</dl>
+              <p className="mt-3 text-sm text-muted">Räknat med Frilans Finans kalkylator, 6 procent avgift och 30 procent skatt. Skatt och arbetsgivaravgifter är redan betalda. Ungefär 30 kr sätts också av till din pension.</p>
+            </div>
+          </div>
+          <p className="mt-8 max-w-3xl text-muted"><strong className="text-ink">När passar det inte?</strong> Hjälper du en granne någon enstaka gång för några hundralappar är det ofta enklare att göra upp direkt och deklarera själv. Fixli har inget samarbete med Frilans Finans och får inget betalt för att skriva om dem. Det finns fler egenanställningsföretag, så jämför gärna.</p>
         </section>
 
         <section aria-labelledby="fragor">

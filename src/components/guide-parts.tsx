@@ -2,13 +2,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Category } from "@/lib/shared";
 
-export function Steps({ steps }: { steps: string[][] }) {
+export function Steps({ steps, level: Heading = "h3" }: { steps: string[][]; level?: "h3" | "h4" }) {
   return (
     <ol className="mt-6 space-y-6">
       {steps.map(([name, text], i) => (
         <li key={name} className="flex gap-4">
           <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold text-on-primary">{i + 1}</span>
-          <div><h3 className="text-lg font-bold">{name}</h3><p className="mt-1 text-muted">{text}</p></div>
+          <div><Heading className="text-lg font-bold">{name}</Heading><p className="mt-1 text-muted">{text}</p></div>
         </li>
       ))}
     </ol>
