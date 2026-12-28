@@ -175,12 +175,12 @@ export function Explore({ filters, categories, listings, total, ongoing, placeMi
             >
               <span className="h-1.5 w-11 rounded-full bg-line" />
             </button>
-            <div className="flex min-h-11 items-center justify-between gap-3">
+            <div className="flex min-h-11 items-center justify-between gap-3 max-[340px]:flex-wrap max-[340px]:gap-y-0">
               <h1 className="flex flex-wrap items-center gap-x-2 whitespace-nowrap text-lg font-bold leading-tight" aria-live="polite">
                 {total === 1 ? "1 annons" : `${total.toLocaleString("sv-SE")} annonser`}{ongoing.length > 0 && <span className="text-sm font-semibold text-muted">+ {ongoing.length} pågående</span>}
                 {pending && <LoaderCircle size={18} aria-label="Söker" className="animate-spin text-primary" />}
               </h1>
-              <Link href={searchHref(filters).replace("/sok", "/bevakningar/ny")} data-fast className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"><BellPlus size={18} aria-hidden /> <span className="max-[374px]:sr-only">Bevaka</span></Link>
+              <Link href={searchHref(filters).replace("/sok", "/bevakningar/ny")} data-fast className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"><BellPlus size={18} aria-hidden /> <span className="max-[389px]:sr-only">Bevaka</span></Link>
               {/* Utan egen pil ritar Safari en grå systemruta, och iPhone zoomar in på text under 16 punkter. */}
               <span className="relative shrink-0">
                 <select
