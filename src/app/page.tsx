@@ -181,6 +181,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               </li>
             ))}
           </ol>
+          <Link href="/smajobb" className="link mt-6 inline-flex min-h-11 items-center">Mer om småjobb, med en kort film</Link>
         </div>
       </section>
 

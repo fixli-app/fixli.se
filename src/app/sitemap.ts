@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { film } from "@/lib/film";
 import { getIndexLimit, getLandingCounts, sumBy } from "@/lib/landing";
 import { getCategories } from "@/lib/listings";
 import { infoPages } from "@/lib/pages";
@@ -32,6 +33,11 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
     [...sumBy(counts, key).values()].filter((c) => c.n >= limit).map((c) => ({ url: site + url(c), lastModified: c.latest }));
   return [
     { url: site }, { url: `${site}/hjalp` }, { url: `${site}/kontakt` }, { url: `${site}/installera` },
+    {
+      url: `${site}/smajobb`,
+      images: ["smajobb-nara-dig", "smajobb-steg-1", "smajobb-steg-2"].map((name) => `${site}/bilder/${name}.webp`),
+      videos: [{ title: film.title, description: film.description, thumbnail_loc: site + film.poster, content_loc: site + film.src, duration: film.seconds, publication_date: film.published }],
+    },
     ...infoPages.map((p) => ({ url: `${site}/${p.slug}` })),
     ...pages((c) => c.category, (c) => `/${c.category}`),
     ...pages((c) => c.city_slug, (c) => `/orter/${c.city_slug}`),

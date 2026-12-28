@@ -121,7 +121,7 @@ test("ingen sida går att rulla i sidled", async ({ page }) => {
   const listing = await page.getByRole("article").first().getByRole("link").getAttribute("href");
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 850 });
-    for (const path of ["/", "/sok", "/skapa", "/mina-annonser", "/konto", "/meddelanden", "/mina-intressen", "/aviseringar", "/sakerhet", "/sparade", "/valkommen", listing!]) {
+    for (const path of ["/", "/smajobb", "/sok", "/skapa", "/mina-annonser", "/konto", "/meddelanden", "/mina-intressen", "/aviseringar", "/sakerhet", "/sparade", "/valkommen", listing!]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} i ${width} px`).toBeLessThanOrEqual(0);
     }

@@ -124,6 +124,21 @@ test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, requ
   for (const path of ["/api/utskick", "/api/stadning", "/api/auth-mejl"]) expect((await request.post(path, { data: {} })).status(), path).toBe(401);
 });
 
+test("sidan om småjobb går att hitta för sökmotorer, och filmen finns", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Småjobb nära dig" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Småjobb nära dig");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/smajobb$/);
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+  const video = data["@graph"].find((item: { "@type": string }) => item["@type"] === "VideoObject");
+  for (const [url, type] of [[video.contentUrl, "video/mp4"], [video.thumbnailUrl, "image/jpeg"], [await page.locator('meta[property="og:image"]').getAttribute("content"), "image/jpeg"]]) {
+    const response = await request.get(new URL(url).pathname);
+    expect(response.status(), url).toBe(200);
+    expect(response.headers()["content-type"], url).toBe(type);
+  }
+  expect(await (await request.get("/sitemap/0.xml")).text()).toMatch(/\/smajobb<\/loc>[^]*?<video:content_loc>[^<]+fixli-film\.mp4/);
+});
 test("informationssidor, hjälp och kontakt fungerar utan cookies", async ({ page, context }) => {
   for (const path of ["om", "regler", "villkor", "integritet", "radera-uppgifter", "cookies", "tjana-pengar-lagligt", "tillganglighet", "sakerhetsbrister"]) {
     expect((await page.goto(`/${path}`))!.status(), path).toBe(200);
