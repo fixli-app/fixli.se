@@ -2,7 +2,7 @@
 // ersättare för Supabases API. Når aldrig molnet. Kör: npm run demo
 import { createHmac, randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import QRCode from "qrcode";
 import { createDb, type Row } from "../tests/db/harness.ts";
@@ -404,11 +404,9 @@ await db.admin("update private.site_watch set last_ok = now()");
 await db.admin("select public.save_alert_key('demo')");
 // Exempeldata ska inte ge mejl när demot startar.
 await db.admin("update public.notification_deliveries set sent_at = now()");
-const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "-p", String(APP_PORT)], {
-  stdio: "inherit",
-  env: {
+const env = {
     ...process.env,
-    NEXT_DIST_DIR: ".next-demo",
+    NEXT_DIST_DIR: process.env.DEMO_BUILD ? ".next-build" : ".next-demo",
     NEXT_PUBLIC_DEMO: "1",
     NEXT_PUBLIC_SITE_URL: `http://localhost:${APP_PORT}`,
     NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${API_PORT}`,
@@ -420,8 +418,12 @@ const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "
     // DEMO_ROBOT=1 slår på robotskyddet med Cloudflares provnycklar, DEMO_ROBOT=2 med dem som alltid säger nej. Kräver internet.
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: ROBOT && `${ROBOT}x00000000000000000000${ROBOT === "1" ? "AA" : "AB"}`,
     TURNSTILE_SECRET_KEY: ROBOT && `${ROBOT}x0000000000000000000000000000000AA`,
-  },
-});
+};
+// DEMO_BUILD=1 bygger appen och kör den som på riktiga sidan. Startar långsammare men svarar mycket snabbare.
+const next = "node_modules/next/dist/bin/next";
+const built = Boolean(process.env.DEMO_BUILD);
+if (built && spawnSync(process.execPath, [next, "build"], { stdio: "inherit", env }).status) process.exit(1);
+const app = spawn(process.execPath, [next, built ? "start" : "dev", "-p", String(APP_PORT)], { stdio: "inherit", env });
 // Motsvarar schemat i Supabase, men tätare.
 setInterval(async () => {
   try {

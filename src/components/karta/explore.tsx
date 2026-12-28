@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useTransition } from "react";
-import { BellPlus, LoaderCircle, Plus, RotateCw, Search, SlidersHorizontal, X } from "lucide-react";
+import { BellPlus, ChevronDown, LoaderCircle, Plus, RotateCw, Search, SlidersHorizontal, X } from "lucide-react";
 import { InviteButton } from "@/components/invite-button";
 import { ListingCard } from "@/components/listing-card";
 import { OngoingList } from "@/components/ongoing";
@@ -176,20 +176,24 @@ export function Explore({ filters, categories, listings, total, ongoing, placeMi
               <span className="h-1.5 w-11 rounded-full bg-line" />
             </button>
             <div className="flex min-h-11 items-center justify-between gap-3">
-              <h1 className="flex items-center gap-2 text-lg font-bold" aria-live="polite">
+              <h1 className="flex flex-wrap items-center gap-x-2 whitespace-nowrap text-lg font-bold leading-tight" aria-live="polite">
                 {total === 1 ? "1 annons" : `${total.toLocaleString("sv-SE")} annonser`}{ongoing.length > 0 && <span className="text-sm font-semibold text-muted">+ {ongoing.length} pågående</span>}
                 {pending && <LoaderCircle size={18} aria-label="Söker" className="animate-spin text-primary" />}
               </h1>
-              <Link href={searchHref(filters).replace("/sok", "/bevakningar/ny")} data-fast className="ml-auto flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"><BellPlus size={18} aria-hidden /> Bevaka</Link>
-              <select
-                aria-label="Sortera"
-                value={filters.sort}
-                onChange={(event) => go({ sort: event.target.value as Filters["sort"] })}
-                className="min-h-11 rounded-lg bg-transparent px-2 text-sm font-semibold"
-              >
-                <option value="nyast">Nyast först</option>
-                <option value="narmast" disabled={filters.lat === null}>Närmast först</option>
-              </select>
+              <Link href={searchHref(filters).replace("/sok", "/bevakningar/ny")} data-fast className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-primary hover:underline"><BellPlus size={18} aria-hidden /> <span className="max-[374px]:sr-only">Bevaka</span></Link>
+              {/* Utan egen pil ritar Safari en grå systemruta, och iPhone zoomar in på text under 16 punkter. */}
+              <span className="relative shrink-0">
+                <select
+                  aria-label="Sortera"
+                  value={filters.sort}
+                  onChange={(event) => go({ sort: event.target.value as Filters["sort"] })}
+                  className="min-h-11 appearance-none rounded-lg bg-transparent pl-2 pr-7 text-base font-semibold sm:text-sm"
+                >
+                  <option value="nyast">Nyast först</option>
+                  <option value="narmast" disabled={filters.lat === null}>Närmast först</option>
+                </select>
+                <ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2" />
+              </span>
             </div>
           </div>
 

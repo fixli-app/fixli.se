@@ -3,6 +3,7 @@ import { Schibsted_Grotesk } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { Bell, LayoutList, LogIn, Map as MapIcon, MessageCircle, Plus, ShieldCheck, UserRound } from "lucide-react";
+import { EarlyInput } from "@/components/early-input";
 import { FavoritesProvider } from "@/components/favorites";
 import { BottomNav, Dot, Footer, HeaderBar } from "@/components/navigation";
 import { ServiceWorker } from "@/components/service-worker";
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="sv" className={schibsted.variable}>
       <body className="flex min-h-dvh flex-col font-sans antialiased">
+        <EarlyInput />
         <a href="#innehall" className="btn absolute left-4 top-2 z-10 -translate-y-20 focus:translate-y-0">
           Hoppa till innehållet
         </a>

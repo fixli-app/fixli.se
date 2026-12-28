@@ -60,7 +60,8 @@ test("från svar till omdömen mellan två personer", async ({ browser }) => {
   expect(await outsider.locator("main").innerText()).not.toContain(title);
   for (const page of [owner, helper]) {
     const chat = page.url();
-    await page.goto(nearby);
+    // Chatten kan vara mitt i en uppdatering.
+    await page.goto(nearby).catch(() => page.goto(nearby));
     await expect(page.getByRole("region", { name: /^Pågående/ })).toContainText(title);
     await page.goto(url);
     await expect(page.getByText("Bara ni som är med ser innehållet.")).toBeVisible();
