@@ -53,7 +53,7 @@ export function BottomNav({ unread }: { unread: number }) {
 }
 
 const columns = (signedIn: boolean): [string, [string, string][]][] => [
-  ["Hitta", [["/sok", "Karta och annonser"], ["/smajobb", "Småjobb nära dig"], ["/skapa", "Skapa annons"], ["/bevakningar", "Bevakningar"], signedIn ? ["/konto", "Mitt konto"] : ["/skapa-konto", "Skapa konto"], ["/installera", "Fixli som app"]]],
+  ["Hitta", [["/sok", "Karta och annonser"], ["/smajobb", "Småjobb nära dig"], ["/tjana-extra-pengar", "Tjäna extra pengar"], ["/skapa", "Skapa annons"], ["/bevakningar", "Bevakningar"], signedIn ? ["/konto", "Mitt konto"] : ["/skapa-konto", "Skapa konto"], ["/installera", "Fixli som app"]]],
   ["Hjälp", [["/hjalp", "Vanliga frågor"], ["/kontakt", "Kontakt"], ["/regler", "Regler"], ["/tjana-pengar-lagligt", "Tjäna pengar lagligt"]]],
   ["Om oss", [["/om", "Om Fixli"], ["/villkor", "Villkor"], ["/integritet", "Integritet"], ["/cookies", "Cookies"], ["/tillganglighet", "Tillgänglighet"]]],
 ];

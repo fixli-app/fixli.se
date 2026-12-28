@@ -38,6 +38,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
       images: ["smajobb-nara-dig", "smajobb-steg-1", "smajobb-steg-2"].map((name) => `${site}/bilder/${name}.webp`),
       videos: [{ title: film.title, description: film.description, thumbnail_loc: site + film.poster, content_loc: site + film.src, duration: film.seconds, publication_date: film.published }],
     },
+    { url: `${site}/tjana-extra-pengar`, images: [`${site}/bilder/hjalp.webp`, `${site}/bilder/tjana-extra-tradgard.webp`] },
     ...infoPages.map((p) => ({ url: `${site}/${p.slug}` })),
     ...pages((c) => c.category, (c) => `/${c.category}`),
     ...pages((c) => c.city_slug, (c) => `/orter/${c.city_slug}`),

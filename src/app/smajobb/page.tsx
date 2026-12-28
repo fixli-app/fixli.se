@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPinned, Plus } from "lucide-react";
+import { CategoryRows, Questions, Steps } from "@/components/guide-parts";
 import { ListingCard } from "@/components/listing-card";
 import { film, filmData } from "@/lib/film";
 import { getIndexLimit, getLandingCounts, sumBy } from "@/lib/landing";
 import { getCategories, searchListings } from "@/lib/listings";
 import { priceLabel, priceRange } from "@/lib/shared";
 import { site } from "@/lib/site";
+import { incomeLimit, taxLinks } from "@/lib/tax";
 
 const title = "Småjobb nära dig: få hjälp eller hjälp till";
 const description = "Hitta hjälp med småjobb där du bor, eller ta ett själv. Gräsklippning, flytthjälp, montering och annat mellan privatpersoner. Gratis att lägga upp.";
@@ -40,13 +42,11 @@ const examples: [string, string][] = [
   ["flytt-transport", "Bära en soffa, låna ett par armar vid flytten eller köra till återvinningen."],
   ["montering", "Skruva ihop en garderob, en säng eller en hylla."],
   ["smafix", "Hänga upp tavlor och gardiner eller laga något som gått sönder."],
-  ["djur-husdjur", "Rasta hunden på dagarna eller titta till katten i semestern."],
+  ["djur-husdjur", "Rasta hunden på dagarna eller titta till katten under semestern."],
   ["it-teknik", "Få igång wifi, skrivaren eller den nya mobilen."],
   ["stad-hemvard", "Storstäda, tvätta eller stryka när tiden inte räcker till."],
   ["fonsterputs", "Få rena fönster inför våren eller en visning."],
 ];
-
-const taxHref = "https://www.skatteverket.se/privat/skatter/arbeteochinkomst/inkomster/anlitaenprivatperson.4.d1afd3103d689ac2a80002439.html";
 
 export default async function SmallJobsPage() {
   const [categories, counts, limit] = await Promise.all([getCategories(), getLandingCounts(), getIndexLimit()]);
@@ -58,7 +58,7 @@ export default async function SmallJobsPage() {
     { q: "Vad kostar ett småjobb?", a: `${range ? `Bland annonserna med fast pris på Fixli ligger de flesta just nu mellan ${priceLabel({ price_type: "fixed", price_amount: range.low })} och ${priceLabel({ price_type: "fixed", price_amount: range.high })}. ` : ""}Ni bestämmer själva. Det kan vara ett fast pris, ett timpris eller en gentjänst. Fixli tar ingen avgift och ingen del av pengarna.` },
     { q: "Behöver jag ett konto?", a: "Inte för att lägga upp en annons, då räcker din e-post. För att svara på andras annonser, chatta och lämna omdömen behöver du ett gratis konto. Du ska vara minst 18 år." },
     { q: "Hur vet jag att personen går att lita på?", a: "Läs omdömena och profilen, och ställ frågor i chatten innan ni bestämmer er. Betala först när jobbet är gjort. Din adress visas aldrig på kartan, bara ett ungefärligt område." },
-    { q: "Måste man skatta för småjobb?", a: <>Oftast ja. Betalar du en privatperson mellan 1 000 och 9 999 kronor på ett år sköter den som hjälpt dig sin egen skatt. Från 10 000 kronor ska du som betalar dra skatt och betala arbetsgivaravgifter. Läs mer hos <a href={taxHref} target="_blank" rel="noopener" className="link">Skatteverket</a> eller i vår guide om att <Link href="/tjana-pengar-lagligt" className="link">tjäna pengar lagligt</Link>.</> },
+    { q: "Måste man skatta för småjobb?", a: <>Ja, om alla inkomster under året når Skatteverkets gräns, som är {incomeLimit}. Betalar du en privatperson mellan 1 000 och 9 999 kronor på ett år sköter den som hjälpt dig sin egen skatt. Från 10 000 kronor ska du som betalar dra skatt och betala arbetsgivaravgifter. Läs mer hos <a href={taxLinks.hire} target="_blank" rel="noopener" className="link">Skatteverket</a> eller i vår guide om att <Link href="/tjana-pengar-lagligt" className="link">tjäna pengar lagligt</Link>.</> },
     { q: "Kan jag få rutavdrag när en privatperson hjälper mig?", a: "Ja, i vissa fall. Är det ett rutarbete, och du redovisar arbetsgivaravgifter i en förenklad arbetsgivardeklaration, kan du få en skattereduktion som motsvarar avgiften. Det vanliga avdraget direkt på fakturan kräver att du anlitar någon med F-skatt." },
   ];
   return (
@@ -83,31 +83,14 @@ export default async function SmallJobsPage() {
           </div>
           <div>
             <h2 id="lagg-upp" className="text-2xl font-bold sm:text-3xl">Så lägger du upp ett småjobb</h2>
-            <ol className="mt-6 space-y-6">
-              {steps.map(([name, text], i) => (
-                <li key={name} className="flex gap-4">
-                  <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-bold text-on-primary">{i + 1}</span>
-                  <div><h3 className="text-lg font-bold">{name}</h3><p className="mt-1 text-muted">{text}</p></div>
-                </li>
-              ))}
-            </ol>
+            <Steps steps={steps} />
             <Link href="/skapa" className="btn mt-7">Beskriv ditt småjobb</Link>
           </div>
         </section>
 
         <section aria-labelledby="exempel">
           <h2 id="exempel" className="text-2xl font-bold sm:text-3xl">Småjobb som folk behöver hjälp med</h2>
-          <ul className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
-            {examples.map(([slug, text]) => {
-              const category = categories.find((c) => c.slug === slug);
-              return category && (
-                <li key={slug} className="flex items-center gap-4">
-                  <Image src={category.image ?? "/kategorier/ovrigt.webp"} alt="" width={96} height={96} sizes="96px" className="size-20 shrink-0 rounded-2xl object-cover sm:size-24" />
-                  <div><h3 className="text-lg font-bold"><Link href={`/${slug}`} className="hover:text-primary hover:underline">{category.name}</Link></h3><p className="mt-0.5 text-muted">{text}</p></div>
-                </li>
-              );
-            })}
-          </ul>
+          <CategoryRows rows={examples} categories={categories} />
         </section>
 
         {listings.length > 0 && (
@@ -133,14 +116,14 @@ export default async function SmallJobsPage() {
           <h2 id="ta-smajobb" className="text-2xl font-bold sm:text-3xl">Vill du ta småjobb själv?</h2>
           <p className="mt-3 text-lg text-muted">Du behöver inget företag för att hjälpa en granne då och då. Sök på kartan där du bor, svara på det du klarar av och kom överens om tid och pris i chatten. Efteråt får du ett omdöme som gör det lättare att få nästa.</p>
           <p className="mt-3 text-lg text-muted">Du kan också berätta vad du är bra på, så hittar de som behöver hjälp dig. Rita gärna ett område på kartan, så säger vi till när det dyker upp något nytt.</p>
-          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1"><Link href="/bevakningar/ny" className="link inline-flex min-h-11 items-center">Bevaka småjobb i ditt område</Link><Link href="/tjana-pengar-lagligt" className="link inline-flex min-h-11 items-center">Så gör du med skatten</Link></p>
+          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-1"><Link href="/bevakningar/ny" className="link inline-flex min-h-11 items-center">Bevaka småjobb i ditt område</Link><Link href="/tjana-extra-pengar" className="link inline-flex min-h-11 items-center">Så tjänar du extra på att hjälpa andra</Link></p>
         </section>
 
         {cities.length > 0 && <section aria-labelledby="orter"><h2 id="orter" className="mb-4 text-2xl font-bold sm:text-3xl">Småjobb på din ort</h2><ul className="flex flex-wrap gap-2">{cities.map((c) => <li key={c.city_slug}><Link href={`/orter/${c.city_slug}`} className="chip">{c.city}</Link></li>)}</ul></section>}
 
         <section aria-labelledby="fragor">
           <h2 id="fragor" className="mb-2 text-2xl font-bold sm:text-3xl">Vanliga frågor om småjobb</h2>
-          <dl className="divide-y divide-line">{questions.map(({ q, a }) => <div key={q} className="grid gap-1 py-5 md:grid-cols-[1fr_1.6fr] md:gap-8"><dt className="text-lg font-bold">{q}</dt><dd className="text-muted">{a}</dd></div>)}</dl>
+          <Questions questions={questions} />
           <p className="mt-2 text-sm text-muted">Uppgifterna om skatt är hämtade från Skatteverket i december 2026. Kontrollera alltid vad som gäller för dig.</p>
         </section>
       </div>

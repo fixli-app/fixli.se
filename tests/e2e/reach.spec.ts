@@ -139,6 +139,19 @@ test("sidan om småjobb går att hitta för sökmotorer, och filmen finns", asyn
   }
   expect(await (await request.get("/sitemap/0.xml")).text()).toMatch(/\/smajobb<\/loc>[^]*?<video:content_loc>[^<]+fixli-film\.mp4/);
 });
+test("sidan om att tjäna extra går att hitta och leder till uppdrag och skatteregler", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Tjäna extra pengar" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tjäna extra pengar genom att hjälpa andra");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/tjana-extra-pengar$/);
+  const article = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)["@graph"][0];
+  expect(article["@type"]).toBe("Article");
+  expect((await request.get(new URL(article.image).pathname)).status()).toBe(200);
+  expect(await (await request.get("/sitemap/0.xml")).text()).toContain("/tjana-extra-pengar</loc>");
+  await page.getByRole("link", { name: "Hela guiden om skatt" }).click();
+  // Småuppdrag åt andra är inkomst av tjänst, inte hobby.
+  await expect(page.getByText("Det räknas inte som hobby")).toBeVisible();
+});
 test("informationssidor, hjälp och kontakt fungerar utan cookies", async ({ page, context }) => {
   for (const path of ["om", "regler", "villkor", "integritet", "radera-uppgifter", "cookies", "tjana-pengar-lagligt", "tillganglighet", "sakerhetsbrister"]) {
     expect((await page.goto(`/${path}`))!.status(), path).toBe(200);

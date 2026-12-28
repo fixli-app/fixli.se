@@ -202,6 +202,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div>
             <h2 className="text-3xl font-extrabold">Har du en timme över?</h2>
             <p className="mt-2 max-w-lg text-lg">Se vilka i närheten som behöver en hand, eller berätta vad du är bra på.</p>
+            <Link href="/tjana-extra-pengar" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">Så tjänar du extra på att hjälpa andra</Link>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/sok?typ=soker" className="btn-quiet"><MapPinned size={20} aria-hidden /> Uppdrag på kartan</Link>

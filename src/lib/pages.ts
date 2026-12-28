@@ -1,6 +1,7 @@
 // Informationssidor. Texterna ska granskas av en jurist före lansering, se docs/JURIDIK.md.
 
 import { contactEmail } from "@/lib/contact";
+import { incomeLimit, taxLinks } from "@/lib/tax";
 
 export type InfoPage = { slug: string; title: string; intro: string; updated: string; sections: { heading: string; body: string[]; list?: string[]; link?: { href: string; label: string } }[] };
 
@@ -84,14 +85,16 @@ export const infoPages: InfoPage[] = [
     ],
   },
   {
-    slug: "tjana-pengar-lagligt", title: "Tjäna pengar lagligt", updated,
-    intro: "Får du betalt för att hjälpa någon ska det oftast tas upp i deklarationen. Här är de vanligaste vägarna. Kontrollera alltid vad som gäller hos Skatteverket.",
+    slug: "tjana-pengar-lagligt", title: "Tjäna pengar lagligt", updated: "2026-12-28",
+    intro: "Får du betalt för att hjälpa någon ska det oftast tas upp i deklarationen. Här är det viktigaste, kontrollerat mot Skatteverket i december 2026.",
     sections: [
-      { heading: "Hobbyverksamhet", body: ["Hjälper du till då och då på fritiden, utan att det är ditt yrke, kan det räknas som hobby. Går det med överskott betalar du skatt och egenavgifter på överskottet. Du redovisar det på blankett T2 i din inkomstdeklaration.", "Du får dra av utgifter som hör till och som du betalat under året. Går det med underskott behöver du inte deklarera det, men spara underlagen. Underskottet kan dras av mot överskott i samma hobby de fem följande åren."], link: { href: "https://www.skatteverket.se/privat/skatter/arbeteochinkomst/inkomster/hobby.4.58d555751259e4d661680003940.html", label: "Skatteverket om hobby" } },
+      { heading: "När du behöver deklarera", body: [`Du ska deklarera och betala skatt om alla dina inkomster tillsammans når Skatteverkets gräns. Den är ${incomeLimit}. Lön, pension och uppdrag räknas ihop.`] },
+      { heading: "Om du hjälper till då och då", body: ["Småuppdrag åt andra räknas som inkomst av tjänst. Det räknas inte som hobby, eftersom du gör det på uppdrag av någon annan. Hur du redovisar beror på hur mycket samma privatperson har betalat dig under året."], list: ["Under 1 000 kronor: ta upp det vid punkt 1.5. Du betalar inga egenavgifter", "1 000 till 9 999 kronor: fyll i bilaga T1 och punkt 1.6. Du betalar egenavgifter själv, om ni inte har kommit överens om något annat", "10 000 kronor eller mer: den som betalar ska dra skatt och betala arbetsgivaravgifter. Du tar upp det vid punkt 1.1"], link: { href: taxLinks.services, label: "Skatteverket om att sälja tjänster" } },
+      { heading: "Det du får dra av", body: ["Du får dra av det som behövdes för att göra jobbet, till exempel resor och verktyg. Privata kostnader som mobil och internet får du inte dra av."] },
       { heading: "Egenanställning", body: ["Du kan låta ett egenanställningsföretag, till exempel Frilans Finans, fakturera åt dig. De betalar ut lön, drar skatt och betalar arbetsgivaravgifter mot en avgift. Fixli har inget samarbete med något sådant företag."] },
-      { heading: "F-skatt och eget företag", body: ["Gör du det regelbundet, självständigt och för att tjäna pengar kan det räknas som näringsverksamhet. Då behöver du registrera företag och godkännas för F-skatt. Fixli är till för privatpersoner, så driver du företag är det inte rätt plats för dina annonser."], link: { href: "https://www.skatteverket.se/foretag", label: "Skatteverket för företag" } },
-      { heading: "Gentjänster", body: ["Att byta tjänster kan också ha ett värde som ska beskattas. Är du osäker, fråga Skatteverket."] },
-      { heading: "Bra vanor", body: [], list: ["Skriv upp vad du fått betalt, av vem och när", "Spara kvitton på det du köpt in", "Kom överens om priset skriftligt i chatten"] },
+      { heading: "F-skatt och eget företag", body: ["Gör du det regelbundet, självständigt och för att gå med vinst kan det räknas som näringsverksamhet. Då behöver du registrera företag och godkännas för F-skatt. Fixli är till för privatpersoner, så driver du företag är det inte rätt plats för dina annonser."], link: { href: "https://www.skatteverket.se/foretag", label: "Skatteverket för företag" } },
+      { heading: "Gentjänster", body: ["Kräver ni en tjänst i utbyte mot en annan ska båda ta upp värdet, enligt samma gräns som för pengar. Hjälper du någon utan att begära något tillbaka är det skattefritt."], link: { href: taxLinks.swaps, label: "Skatteverket om att byta tjänster" } },
+      { heading: "Bra vanor", body: [], list: ["Skriv upp vad du fått betalt, av vem och när", "Spara kvitton och överenskommelser i sju år", "Kom överens om priset skriftligt i chatten"] },
     ],
   },
   {
