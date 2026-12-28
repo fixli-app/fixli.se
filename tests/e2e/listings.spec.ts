@@ -85,7 +85,7 @@ test("kartan filtrerar och följer med", async ({ page }) => {
   const pins = page.locator(".maplibregl-marker button");
   await expect(pins.first()).toBeVisible({ timeout: 20_000 });
 
-  await page.getByRole("button", { name: "Erbjuder hjälp" }).click();
+  await page.getByRole("button", { name: "Erbjuder hjälp", exact: true }).click();
   await expect(page).toHaveURL(/typ=erbjuder/);
   await expect(count).not.toHaveText("34 annonser");
 
