@@ -13,6 +13,7 @@ export const infoPages: InfoPage[] = [
     sections: [
       { heading: "Varför Fixli finns", body: ["De flesta av oss bor nära någon som kan det vi själva inte kan. Problemet är att vi inte vet om det. Fixli visar på en karta vem som behöver hjälp och vem som kan hjälpa till."] },
       { heading: "Så är det tänkt", body: ["Du lägger upp en annons eller svarar på en. Ni chattar, kommer överens och hjälps åt. Efteråt lämnar ni omdömen om varandra.", "Fixli är till för privatpersoner. Det kostar inget att använda och vi tar ingen del av det ni kommer överens om."] },
+      { heading: "Vem som står bakom", body: ["Fixli drivs av Teknikgubbarna.se, som också kom på idén och har byggt tjänsten."], link: { href: "https://teknikgubbarna.se", label: "Till Teknikgubbarna.se" } },
     ],
   },
   {
@@ -29,6 +30,7 @@ export const infoPages: InfoPage[] = [
     slug: "villkor", title: "Användarvillkor", updated,
     intro: "De här villkoren gäller när du använder Fixli.",
     sections: [
+      { heading: "Vem som driver Fixli", body: [`Fixli drivs av Teknikgubbarna.se. Du når oss på ${contactEmail}.`] },
       { heading: "Vem som får använda Fixli", body: ["Du ska vara minst 18 år och privatperson. Du ansvarar för att uppgifterna du lämnar stämmer och för det som görs med ditt konto."] },
       { heading: "Vad Fixli är och inte är", body: ["Fixli är en mötesplats. Avtalet om ett uppdrag är mellan dig och den andra personen. Fixli är inte arbetsgivare, inte part i avtalet och utför inga uppdrag.", "Vi kontrollerar inte användarnas kunskaper, försäkringar eller bakgrund. Ett omdöme är en persons åsikt, inte en garanti från oss."] },
       { heading: "Pengar, skatt och försäkring", body: ["Ingen betalning går genom Fixli. Ni kommer själva överens om pris och hur ni betalar.", "Den som får ersättning ansvarar själv för skatt och avgifter. Ni ansvarar också själva för att ha de försäkringar som behövs."], link: { href: "/tjana-pengar-lagligt", label: "Läs om skatt när du hjälper andra" } },
@@ -42,7 +44,7 @@ export const infoPages: InfoPage[] = [
     slug: "integritet", title: "Integritetspolicy", updated: "2026-12-27",
     intro: "Här står vilka personuppgifter Fixli samlar in, vad de används till, vilka som får se dem och hur länge de sparas.",
     sections: [
-      { heading: "Vem som ansvarar", body: [`Policyn gäller webbplatsen och appen Fixli på fixli.se. Fixli ansvarar för personuppgifterna. Du når oss på ${contactEmail}.`] },
+      { heading: "Vem som ansvarar", body: [`Policyn gäller webbplatsen och appen Fixli på fixli.se. Teknikgubbarna.se driver Fixli och ansvarar för personuppgifterna. Du når oss på ${contactEmail}.`] },
       { heading: "Det här sparar vi", body: [], list: ["Konto: namn, e-post, krypterat lösenord och att du intygat att du är minst 18 år. Du kan också logga in med ett Google-konto, se nedan", "Profil: profilbild, ort, beskrivning, kunskaper, ledig tid, bilder på tidigare jobb och omdömen", "Annonser: text, bilder, exakt plats och de kontaktuppgifter du lägger in", "Kommunikation: svar, chattmeddelanden, bilder och tidsförslag i chatten samt ärenden till oss", "Sparade annonser: bara du ser vilka du har sparat", "Säkerhet: rapporter, beslut, stoppade texter och vilka kontaktuppgifter ett konto har visat", "Felrapporter: vad som gick fel och på vilken sida, utan koppling till dig"] },
       { heading: "När du loggar in med Google", body: ["Väljer du Fortsätt med Google visar Google vad som delas innan du godkänner. Vi hämtar bara det som hör till själva inloggningen. Vi kan inte läsa din Gmail, dina kontakter, din kalender eller dina filer, och vi får aldrig ditt lösenord."], list: [
         "Det vi får: ditt namn, din e-postadress och att Google har bekräftat den, ett id-nummer för ditt Google-konto och länken till din profilbild",
@@ -73,10 +75,10 @@ export const infoPages: InfoPage[] = [
     ],
   },
   {
-    slug: "cookies", title: "Cookies", updated,
+    slug: "cookies", title: "Cookies", updated: "2026-12-28",
     intro: "Fixli använder bara det som krävs för att sidan ska fungera. Därför finns det inget att godkänna eller neka.",
     sections: [
-      { heading: "Det här sparas i din webbläsare", body: [], list: ["sb-…-auth-token: håller dig inloggad. Sätts av Fixli när du loggar in och försvinner när du loggar ut, annars efter högst 400 dagar.", "sb-…-auth-token-code-verifier: gör inloggning via länk i mejl säker. Tas bort när länken har använts.", "fixli-utkast (lokal lagring): din påbörjade annons, så att inget försvinner. Tas bort när du publicerar."] },
+      { heading: "Det här sparas i din webbläsare", body: [], list: ["sb-…-auth-token: håller dig inloggad. Sätts av Fixli när du loggar in och försvinner när du loggar ut, annars efter högst 400 dagar.", "sb-…-auth-token-code-verifier: gör inloggning via länk i mejl säker. Tas bort när länken har använts.", "fixli-utkast (lokal lagring): din påbörjade annons, så att inget försvinner. Tas bort när du publicerar.", "fixli-cookies, fixli-app och fixli-besok (lokal lagring): att du har sett rutan om cookies, om du har svarat på frågan om att lägga till Fixli som app och ungefär hur många sidor du har öppnat, så att vi inte frågar för tidigt. Det stannar i din webbläsare och skickas aldrig till oss."] },
       { heading: "Det vi inte använder", body: ["Ingen annonsering, ingen spårning och ingen statistik som följer dig. Om det ändras frågar vi dig först, och då blir det lika lätt att säga nej som ja."] },
       { heading: "Kartan", body: ["Kartbilderna hämtas från OpenFreeMap när du öppnar en karta. De sätter inga cookies, men ser din IP-adress som alla webbplatser gör."] },
     ],
@@ -114,6 +116,7 @@ export const infoPages: InfoPage[] = [
 
 export const helpTopics = [
   { q: "Hur lägger jag upp en annons?", a: "Skriv med egna ord på startsidan vad du behöver, till exempel vad, var, när och pris. Då fyller vi i annonsen och frågar bara efter det som saknas. Du kan också trycka på Skapa annons och följa stegen. Det du skriver sparas i webbläsaren, så du kan ta en paus. Annonsen ligger uppe i 60 dagar och går att förlänga." },
+  { q: "Hur lägger jag till Fixli som app?", a: "På iPhone trycker du på dela-knappen i Safari och väljer Lägg till på hemskärmen. På Android trycker du på de tre prickarna i Chrome och väljer Lägg till på startskärmen. Hela guiden finns under Fixli som app längst ner på sidan." },
   { q: "Kostar det något?", a: "Nej. Det är gratis att lägga upp annonser och att svara. Fixli tar ingen del av det ni kommer överens om." },
   { q: "Varför granskas min annons?", a: "Texten innehåller något som en person behöver titta på, eller så har flera av dina texter stoppats. Annonsen syns när den är godkänd." },
   { q: "Varför syns inte mina bilder?", a: "De första bilderna från ett nytt konto granskas. När du har haft konto i en vecka och fått en bild godkänd visas nya bilder direkt." },

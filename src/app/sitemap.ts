@@ -31,7 +31,7 @@ export default async function sitemap(props: { id: Promise<string> }): Promise<M
   const pages = (key: Parameters<typeof sumBy>[1], url: (c: { category: string; city_slug: string }) => string) =>
     [...sumBy(counts, key).values()].filter((c) => c.n >= limit).map((c) => ({ url: site + url(c), lastModified: c.latest }));
   return [
-    { url: site }, { url: `${site}/hjalp` }, { url: `${site}/kontakt` },
+    { url: site }, { url: `${site}/hjalp` }, { url: `${site}/kontakt` }, { url: `${site}/installera` },
     ...infoPages.map((p) => ({ url: `${site}/${p.slug}` })),
     ...pages((c) => c.category, (c) => `/${c.category}`),
     ...pages((c) => c.city_slug, (c) => `/orter/${c.city_slug}`),

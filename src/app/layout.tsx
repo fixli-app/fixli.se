@@ -6,6 +6,7 @@ import { Bell, LayoutList, LogIn, Map as MapIcon, MessageCircle, Plus, ShieldChe
 import { EarlyInput } from "@/components/early-input";
 import { FavoritesProvider } from "@/components/favorites";
 import { BottomNav, Dot, Footer, HeaderBar } from "@/components/navigation";
+import { Notices } from "@/components/notices";
 import { ServiceWorker } from "@/components/service-worker";
 import { getFavoriteIds, getUnread } from "@/lib/social";
 import { site } from "@/lib/site";
@@ -97,6 +98,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div aria-hidden className="h-[calc(4rem+env(safe-area-inset-bottom))] md:hidden" />
         <ServiceWorker />
         <BottomNav unread={unread?.messages ?? 0} />
+        <Notices />
       </body>
     </html>
   );

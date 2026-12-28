@@ -12,6 +12,8 @@ export default defineConfig({
     browserName,
     ...(browserName === "chromium" && { channel: process.env.PW_CHANNEL ?? "msedge", launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] } }),
     locale: "sv-SE",
+    // Som någon som redan har sett rutorna om cookies och appen. De provas för sig i notices.spec.ts.
+    storageState: { cookies: [], origins: [{ origin: "http://localhost:3001", localStorage: [{ name: "fixli-cookies", value: "sedd" }, { name: "fixli-app", value: "99999999999999" }] }] },
     viewport: { width: 1280, height: 860 },
     // Inspelningen gör Safaris motor mycket långsam i Windows.
     trace: browserName === "webkit" ? "off" : "retain-on-failure",

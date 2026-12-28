@@ -9,9 +9,11 @@ declare global {
 
 // Körs innan React har laddats. Minns vilka fält någon skrivit i och vilka formulär någon skickat,
 // eftersom React annars inte märker det. Ett formulär utan mottagare skulle dessutom ladda om sidan.
+// Sparar också webbläsarens fråga om att installera Fixli, så att den kommer när man trycker på knappen.
 const listen = `(()=>{const q=window.__early=[],live=e=>Object.keys(e).some(k=>k.startsWith("__reactProps")),add=e=>{q.includes(e)||q.push(e)};
 document.addEventListener("input",({target:t})=>{window.__awake&&live(t)||add(t)},true);
-document.addEventListener("submit",e=>{const f=e.target;if(!(window.__awake&&live(f))&&!f.hasAttribute("action")){e.preventDefault();add(f)}},true)})()`;
+document.addEventListener("submit",e=>{const f=e.target;if(!(window.__awake&&live(f))&&!f.hasAttribute("action")){e.preventDefault();add(f)}},true);
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__install=e})})()`;
 
 const isLive = (element: object) => Object.keys(element).some((key) => key.startsWith("__reactProps"));
 

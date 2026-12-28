@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BadgeCheck, BellRing, CalendarCheck, CalendarClock, ChevronRight, CircleCheck, HandHelping, MapPinned, MessageCircle, Plus, Star } from "lucide-react";
 import { CategoryIcon } from "@/components/category-icon";
 import { Composer } from "@/components/composer";
+import { InstallButton } from "@/components/install-button";
 import { ListingCard } from "@/components/listing-card";
 import { Nearby } from "@/components/nearby";
 import { getCategories, searchListings } from "@/lib/listings";
@@ -16,7 +17,7 @@ import { site } from "@/lib/site";
 const organization = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", name: "Fixli", url: site, logo: `${site}/ikoner/512.png`, email: contactEmail },
+    { "@type": "Organization", name: "Fixli", url: site, logo: `${site}/ikoner/512.png`, email: contactEmail, parentOrganization: { "@type": "Organization", name: "Teknikgubbarna", url: "https://teknikgubbarna.se" } },
     { "@type": "WebSite", name: "Fixli", url: site, inLanguage: "sv-SE", description: "Fixli är en gratis svensk anslagstavla där privatpersoner i samma område hjälper varandra med vardagen: flytt, trädgård, husdjur, teknik och annat." },
   ],
 };
@@ -117,6 +118,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </section>
       )}
+
+      <section className="browser-only wrap pt-16" aria-labelledby="som-app">
+        <div className="flex flex-col items-start gap-5 rounded-3xl bg-tint p-6 sm:flex-row sm:items-center sm:p-8">
+          <Image src="/ikoner/192.png" alt="" width={80} height={80} className="size-16 shrink-0 rounded-2xl bg-white shadow-lg shadow-primary/15 sm:size-20 sm:rounded-3xl" />
+          <div className="flex-1"><h2 id="som-app" className="text-2xl font-bold">Ha Fixli som app</h2><p className="mt-1 text-lg text-muted">Lägg till Fixli i mobilen eller datorn och öppna med ett tryck. Gratis, utan appbutik.</p></div>
+          <InstallButton className="btn shrink-0" />
+        </div>
+      </section>
 
       <section className="wrap pt-16" aria-labelledby="kategorier">
         <h2 id="kategorier" className="text-2xl font-bold sm:text-3xl">Vad kan man få hjälp med?</h2>

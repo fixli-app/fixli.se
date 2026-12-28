@@ -122,6 +122,12 @@
 .maplibregl-map {
   font: inherit !important;
 }
+/* Den som redan har Fixli som app behöver inte erbjudas den. */
+@media (display-mode: standalone) {
+  .browser-only {
+    display: none !important;
+  }
+}
 .sheet-dialog[open] {
   animation: rise 0.25s ease-out;
 }

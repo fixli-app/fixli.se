@@ -53,7 +53,7 @@ export function BottomNav({ unread }: { unread: number }) {
 }
 
 const columns = (signedIn: boolean): [string, [string, string][]][] => [
-  ["Hitta", [["/sok", "Karta och annonser"], ["/skapa", "Skapa annons"], ["/bevakningar", "Bevakningar"], signedIn ? ["/konto", "Mitt konto"] : ["/skapa-konto", "Skapa konto"]]],
+  ["Hitta", [["/sok", "Karta och annonser"], ["/skapa", "Skapa annons"], ["/bevakningar", "Bevakningar"], signedIn ? ["/konto", "Mitt konto"] : ["/skapa-konto", "Skapa konto"], ["/installera", "Fixli som app"]]],
   ["Hjälp", [["/hjalp", "Vanliga frågor"], ["/kontakt", "Kontakt"], ["/regler", "Regler"], ["/tjana-pengar-lagligt", "Tjäna pengar lagligt"]]],
   ["Om oss", [["/om", "Om Fixli"], ["/villkor", "Villkor"], ["/integritet", "Integritet"], ["/cookies", "Cookies"], ["/tillganglighet", "Tillgänglighet"]]],
 ];
@@ -77,9 +77,9 @@ export function Footer({ signedIn }: { signedIn: boolean }) {
           </nav>
         ))}
       </div>
-      <div className="border-t border-line"><div className="wrap flex flex-col gap-1 py-5 text-xs text-muted sm:flex-row sm:justify-between">
-        <p>Hemsida och app skapade av <a href="https://teknikgubbarna.se" target="_blank" rel="noopener" className="underline hover:text-ink">Teknikgubbarna.se</a></p>
-        <p>Webbdesign: Haris Hasanbegovic, Höganäs</p>
+      <div className="border-t border-line"><div className="wrap flex flex-col gap-1.5 py-5 text-muted sm:flex-row sm:items-baseline sm:justify-between">
+        <p className="text-sm">Fixli drivs av <a href="https://teknikgubbarna.se" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2 hover:text-ink">Teknikgubbarna.se</a></p>
+        <p className="text-[0.625rem] opacity-90">Webbdesign: Haris Hasanbegovic, Höganäs</p>
       </div></div>
     </footer>
   );
