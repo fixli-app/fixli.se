@@ -27,6 +27,9 @@ const config: NextConfig = {
   // Annars hamnar lösenord och andra formulärvärden i utvecklingsloggen.
   logging: { serverFunctions: false },
   experimental: { serverActions: { bodySizeLimit: "5mb" } },
+  async rewrites() {
+    return [{ source: "/sitemap.xml", destination: "/api/sitemap" }];
+  },
   async redirects() {
     return [
       { source: "/security.txt", destination: "/.well-known/security.txt", permanent: true },

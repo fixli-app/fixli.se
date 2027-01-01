@@ -1,14 +1,13 @@
 import type { MetadataRoute } from "next";
-import { generateSitemaps } from "./sitemap";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
+export default function robots(): MetadataRoute.Robots {
   // Testmiljöer ska inte hamna i sökresultat.
   if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/konto", "/meddelanden", "/mina-", "/aviseringar", "/bevakningar", "/sakerhet", "/hantera/", "/bekrafta/", "/avsluta/", "/affisch/", "/api/"] },
-    sitemap: (await generateSitemaps()).map(({ id }) => `${site}/sitemap/${id}.xml`),
+    sitemap: `${site}/sitemap.xml`,
   };
 }

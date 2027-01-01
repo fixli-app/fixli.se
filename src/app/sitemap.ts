@@ -7,7 +7,8 @@ import { listingHref, type ListingRef } from "@/lib/shared";
 import { createServiceClient } from "@/lib/supabase";
 import { site } from "@/lib/site";
 
-const SIZE = 5000;
+// Supabase lämnar högst 1000 rader per fråga. Med fler per del skulle resten saknas utan att det märks.
+const SIZE = 1000;
 export const dynamic = "force-dynamic";
 
 const active = (columns: string, options = {}) =>

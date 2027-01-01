@@ -97,7 +97,13 @@ test("landningssidor, sitemap och systemfiler svarar rätt", async ({ page, requ
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toContain("/sitemap/0.xml");
+  expect(robots).toMatch(/Sitemap: \S+\/sitemap\.xml$/m);
+  // Den enda adressen man behöver ge Google leder till alla delar.
+  const index = await request.get("/sitemap.xml");
+  expect(index.headers()["content-type"]).toContain("application/xml");
+  const parts = [...(await index.text()).matchAll(/<sitemap><loc>([^<]+)<\/loc><\/sitemap>/g)].map((m) => new URL(m[1]!).pathname);
+  expect(parts).toEqual(["/sitemap/0.xml", "/sitemap/1.xml"]);
+  for (const part of parts) expect((await request.get(part)).status(), part).toBe(200);
   expect(robots).toContain("Disallow: /admin");
   const pages = await (await request.get("/sitemap/0.xml")).text();
   expect(pages).toContain("/flytt-transport/stockholm</loc>");
